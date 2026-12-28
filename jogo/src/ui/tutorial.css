@@ -10,3 +10,5 @@
 @media(max-width:700px){.tup li{grid-template-columns:112px minmax(0,1fr);gap:12px}.tup kbd{padding:6px 10px 4px}.tur{height:30vh}#tutorial{font-size:17px}.tut li{padding:5px 9px 3px;font-size:14px}.tui{grid-template-rows:auto 1fr}}
 @media(max-height:560px) and (min-width:640px){.tui{grid-template-columns:36% 1fr;grid-template-rows:1fr}.tur{height:100%}.tub{padding:14px 20px;font-size:16px}#tutorial h2{font-size:30px}.tut{margin-bottom:10px}.tup{margin-top:10px}#tutorial .tac{margin-top:12px}}
 @media(prefers-reduced-motion:reduce){.tur .vai{animation:none}}
+/* Android TV: longe da borda, e o desenho em cima como no computador */
+.tv .tui{grid-template-columns:none;grid-template-rows:auto 1fr}.tv .tur{height:38vh;min-height:0}.tv .tub{padding:18px 5vw 4vh}

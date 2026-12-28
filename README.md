@@ -48,6 +48,7 @@ Os arquivos prontos ficam em **Releases**, na página do projeto:
 
 - **Windows:** `Volei-3D.exe`. Abra e jogue, sem instalar. O Windows pode avisar que não conhece o programa, porque ele não tem certificado pago.
 - **Android:** `Volei-3D.apk`, do Android 7 em diante. É preciso permitir a instalação de fora da loja.
+- **Android TV:** `Volei-3D-TV.apk`, para TVs e aparelhos com Android 7 em diante. Copie por pendrive ou por um aplicativo de envio de arquivos e permita a instalação de fora da loja. Joga com o controle remoto ou com controles sem fio.
 - **PS2:** `volei_ps2.iso`. Veja abaixo como abrir no console.
 
 ## O que tem no jogo
@@ -64,6 +65,10 @@ Os arquivos prontos ficam em **Releases**, na página do projeto:
 | Tempo técnico, trocas, estratégia e lesões | Sim | Sim | Não |
 | Tutorial, gráficos avançados e comemorações | Sim | Sim | Não |
 | Jogar com mais gente | Sim | Sim | Não |
+
+### Na TV
+
+O controle remoto joga sozinho: as setas andam e miram, o OK faz o que a jogada pede (saca, recebe, levanta, ataca, bloqueia ou pede a bola) e Voltar pausa. Com um controle sem fio, cada golpe tem o seu botão.
 
 ### Jogar com mais gente
 
@@ -95,7 +100,7 @@ Depois abra `http://127.0.0.1:8770/jogo.html`.
 
 ## Compilar
 
-O GitHub compila os três sozinho a cada mudança (pasta [`.github/workflows`](.github/workflows)). Uma etiqueta como `v1.0.0` cria a página de download com o EXE, o APK e a ISO.
+O GitHub compila todos sozinho a cada mudança (pasta [`.github/workflows`](.github/workflows)). Uma etiqueta como `v1.0.0` cria a página de download com o EXE, os dois APKs e a ISO.
 
 No seu computador:
 

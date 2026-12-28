@@ -55,9 +55,11 @@ jobs:
       - run: gradle assembleRelease --no-daemon
         working-directory: apk
         env: { CHAVE_SENHA: "${{ secrets.CHAVE_SENHA }}", CHAVE_NOME: "${{ secrets.CHAVE_NOME }}" }
-      - run: mv apk/app/build/outputs/apk/release/app-release.apk Volei-3D.apk
+      - run: mv apk/app/build/outputs/apk/celular/release/app-celular-release.apk Volei-3D.apk && mv apk/app/build/outputs/apk/tv/release/app-tv-release.apk Volei-3D-TV.apk
       - uses: actions/upload-artifact@v7
         with: { name: android, path: Volei-3D.apk, if-no-files-found: error }
+      - uses: actions/upload-artifact@v7
+        with: { name: android-tv, path: Volei-3D-TV.apk, if-no-files-found: error }
   iso:
     runs-on: ubuntu-latest
     timeout-minutes: 20

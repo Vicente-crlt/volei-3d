@@ -1,7 +1,7 @@
 // Tutorial do começo do jogo: cinco lições curtas em quadra, na ordem de um rali, e um jogo de 5 pontos no fim.
 // O desenho do alto é um rali só: cada lição acende o seu pedaço do caminho da bola. As lições usam os exercícios de treino.js com 3 bolas.
 import { h } from "./carreira.js"; import { ICONE } from "../icones.js";
-const CHAVE = "voleiTutorial", P = { andar: ["W A S D", "Direcional", "Alavanca esquerda"], mirar: ["Mouse", "Arraste o dedo", "Alavanca direita"], saque: ["Rodinha", "", ""] };
+const CHAVE = "voleiTutorial", P = { andar: ["W A S D", "Direcional", "Alavanca esquerda", "Setas"], mirar: ["Mouse", "Arraste o dedo", "Alavanca direita", "Setas"], saque: ["Rodinha", "", ""] };
 // cada passo: [ação, texto]. ação = receive | set | jump | andar | mirar
 const LICOES = [
   { id: "recepcao", role: "outside", nome: "Receber", bola: "Receba os saques", txt: "A bola vem do saque. Entre na frente dela e devolva alta, para o meio da rede.", passos: [["andar", "Ande até a marca onde a bola vai cair"], ["receive", "Aperte quando a bola estiver chegando"]] },
@@ -19,7 +19,7 @@ export function criarTutorial({ jogar, sair, som, meio, nomeBotao, muda }) {
   const el = h("main", { id: "tutorial", hidden: true }); document.body.append(el); let i = -1, res = null;
   const bot = (t, f, cls = "b2") => h("button", { type: "button", className: cls, onclick: () => { som(); f(); } }, t), marca = () => { try { localStorage[CHAVE] = "1"; } catch { /* sem guardar */ } };
   const fim = () => { marca(); el.hidden = true; i = -1; sair(); }, poe = (...f) => { el.replaceChildren(h("div", { className: "tui" }, ...f)); el.hidden = false; el.scrollTop = 0; el.querySelector(".go")?.focus({ preventScroll: true }); };
-  const tecla = (a) => { const m = meio(); if (P[a]) return h("kbd", {}, P[a][m]); if (m === 1) { const k = { receive: "manchete", set: "levanta", jump: i === 3 ? "bloqueio" : i === 4 ? "saque" : "ataque" }[a], e = h("kbd", { className: "ico" }); e.innerHTML = ICONE[k]; return e; } return h("kbd", {}, m === 2 ? nomeBotao(a) : { receive: "R", set: "L", jump: "Espaço" }[a]); };
+  const tecla = (a) => { const m = meio(); if (P[a]) return h("kbd", {}, P[a][m]); if (m === 1) { const k = { receive: "manchete", set: "levanta", jump: i === 3 ? "bloqueio" : i === 4 ? "saque" : "ataque" }[a], e = h("kbd", { className: "ico" }); e.innerHTML = ICONE[k]; return e; } return h("kbd", {}, m >= 2 ? nomeBotao(a) : { receive: "R", set: "L", jump: "Espaço" }[a]); };
   const trilha = () => h("ol", { className: "tut", "aria-label": "Lições" }, LICOES.map((l, k) => h("li", { className: k < i ? "ja" : k === i ? "on" : "", "aria-current": k === i ? "step" : null }, l.nome)));
   function convite() { i = -1; poe(desenho(null), h("div", { className: "tub" }, h("h2", {}, "Primeira vez aqui?"), h("p", {}, "Aprenda em cinco lições curtas, com três bolas cada uma, na ordem de um rali: receber, levantar, atacar, bloquear e sacar."), h("div", { className: "tac" }, bot("Aprender a jogar", () => licao(0), "go"), bot("Já sei jogar", fim)))); }
   function licao(n, r = null) {

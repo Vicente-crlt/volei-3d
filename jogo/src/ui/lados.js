@@ -1,5 +1,5 @@
 // Escolher lados: cada teclado ou controle começa no meio, vai para um dos times e escolhe quem controla.
-import * as PAD from "../controle.js"; import { JOGOS } from "../career/data/lazer.js";
+import * as PAD from "../controle.js"; import { TV } from "../tv.js"; import { JOGOS } from "../career/data/lazer.js";
 export const CORES = ["#f7c815", "#39b8ff", "#ff6b57", "#5dd879", "#c48bff", "#ff9a3d", "#ffffff", "#8be0d4"];
 const POS = ["Levantador", "Ponteiro 1", "Central 1", "Oposto", "Ponteiro 2", "Central 2", "Líbero"];
 const limpo = (t) => String(t ?? "").replace(/[&<>"]/g, "");
@@ -7,7 +7,7 @@ const limpo = (t) => String(t ?? "").replace(/[&<>"]/g, "");
 export function criarLados({ touch, som, cel, rede = {} }) {
   const el = document.createElement("main"); el.id = "lados"; el.hidden = true; document.body.append(el);
   let o = null, G = [], vai = null, sai = null, ant = {}, erro = "", J = null, eu = -1, esp = null, pre = "";
-  const meus = () => [{ id: "tela", cel: cel?.(), nome: touch ? "Toque na tela" : "Teclado e mouse", dica: touch ? "Use as setas" : "A e D" }, ...(touch ? [] : [{ id: "kb2", nome: "Teclado, lado direito", dica: "Setas" }]), ...PAD.pads().slice(0, 4).map((p, i) => ({ id: "p" + i, nome: "Controle " + (i + 1), dica: "Direcional" }))], aparelhos = () => [...meus(), ...(rede.outros?.() || [])];
+  const meus = () => [...(TV ? [] : [{ id: "tela", cel: cel?.(), nome: touch ? "Toque na tela" : "Teclado e mouse", dica: touch ? "Use as setas" : "A e D" }]), ...(touch || TV ? [] : [{ id: "kb2", nome: "Teclado, lado direito", dica: "Setas" }]), ...PAD.pads().slice(0, 4).map((p, i) => ({ id: "p" + i, nome: p.tv ? "Controle remoto" : "Controle " + (i + 1), dica: p.tv ? "Setas" : "Direcional" }))], aparelhos = () => [...meus(), ...(rede.outros?.() || [])];
   const quantos = (t) => (J ? (J.roda ? (t ? 0 : 4) : 2) : 7), livre = (t, k, g) => k < quantos(t) && !G.some((x) => x !== g && x.t === t && x.k === k);
   const nome = (t, k) => { const p = o.teams[J?.roda ? k >> 1 : t]?.players[J?.roda ? k & 1 : k]; return p ? `${p.name}${J ? "" : ", " + POS[k].toLowerCase()}` : "Jogador " + (k + 1); };
   const lista = () => { G = aparelhos().map((a) => ({ ...(G.find((g) => g.id === a.id) || { t: null, k: 0 }), ...a })); };

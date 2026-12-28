@@ -2,6 +2,10 @@
 
 Aplicativo com um WebView que abre a pasta `jogo` sem usar internet. `Ponte.java` cuida das salas por Wi-Fi e Bluetooth.
 
+São dois aplicativos do mesmo código: `celular` e `tv`. O de TV aparece na tela inicial da Android TV e abre `jogo.html?tv`. Nele, `ControleTv.java` lê o controle remoto e os controles sem fio e manda para `jogo/src/tv.js`.
+
+Para ver o modo TV no navegador, abra `jogo.html?tv` com um controle ligado.
+
 Com JDK 17, Gradle 8.11 e Android SDK 35: `gradle assembleRelease`.
 
 ## Aviso para pessoas e IAs

@@ -3,6 +3,8 @@ package br.volei3d;
 import android.app.Activity;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.WebResourceRequest;
@@ -18,6 +20,7 @@ public class Jogo extends Activity {
     private static final String BASE = "https://volei.local/";
     private WebView tela;
     private Ponte ponte;
+    private ControleTv controle;   // só na versão de TV
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -44,8 +47,11 @@ public class Jogo extends Activity {
         });
         ponte = new Ponte(this, tela);
         tela.addJavascriptInterface(ponte, "PonteAndroid");   // só a página guardada no APK abre aqui dentro
+        boolean tv = getResources().getBoolean(R.bool.tv);
+        if (tv) { controle = new ControleTv(this, tela); tela.addJavascriptInterface(controle, "PonteTV"); tela.setFocusable(true); tela.setFocusableInTouchMode(true); }
         setContentView(tela);
-        tela.loadUrl(BASE + "jogo.html");
+        if (tv) tela.requestFocus();
+        tela.loadUrl(BASE + (tv ? "jogo.html?tv" : "jogo.html"));
     }
 
     private static WebResourceResponse vazio() {
@@ -72,10 +78,12 @@ public class Jogo extends Activity {
         if (foco) tela.setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
             | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
     }
-    @Override protected void onPause() { tela.onPause(); super.onPause(); }
+    @Override public boolean dispatchKeyEvent(KeyEvent e) { return controle != null && controle.tecla(e) || super.dispatchKeyEvent(e); }
+    @Override public boolean dispatchGenericMotionEvent(MotionEvent e) { return controle != null && controle.alavanca(e) || super.dispatchGenericMotionEvent(e); }
+    @Override protected void onPause() { if (controle != null) controle.solta(); tela.onPause(); super.onPause(); }
     @Override protected void onResume() { super.onResume(); tela.onResume(); }
     @Override public void onRequestPermissionsResult(int p, String[] n, int[] r) { super.onRequestPermissionsResult(p, n, r); ponte.respondeu(p, r); }
-    @Override protected void onDestroy() { ponte.fecha(); tela.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { if (controle != null) controle.fecha(); ponte.fecha(); tela.destroy(); super.onDestroy(); }
     /** Voltar minimiza em vez de fechar, para não perder a partida. */
     @Override public void onBackPressed() { moveTaskToBack(true); }
 }
