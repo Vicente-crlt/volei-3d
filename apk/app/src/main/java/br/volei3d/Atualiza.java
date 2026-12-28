@@ -83,14 +83,14 @@ final class Atualiza {
             try (InputStream e = c.getInputStream()) { ByteArrayOutputStream s = new ByteArrayOutputStream(); byte[] b = new byte[2048]; int n; while ((n = e.read(b)) > 0 && s.size() < 20000) s.write(b, 0, n); v = new JSONObject(new String(s.toByteArray(), StandardCharsets.UTF_8)); } finally { c.disconnect(); }
             long nro = v.getLong("numero"); String nome = v.getString("nome");
             if (nro <= meu()) { novo.delete(); avisa("e", "igual"); return; }
-            if (g != null && numero(g) >= nro) { avisa("e", "pronta", "nome", g.versionName, "guardada", true); return; }
+            if (g != null && numero(g) >= nro) { avisa("e", "pronta", "nome", g.versionName, "numero", numero(g), "guardada", true); return; }
             ConnectivityManager m = (ConnectivityManager) dono.getSystemService(Context.CONNECTIVITY_SERVICE);
             if (!pedido && (m == null || m.isActiveNetworkMetered())) { avisa("e", "dados", "nome", nome); return; }
             baixa(nome); PackageInfo p = baixado(parte);
             if (p == null || !parte.renameTo(novo)) throw new IOException("arquivo ruim");
-            avisa("e", "pronta", "nome", p.versionName);
+            avisa("e", "pronta", "nome", p.versionName, "numero", numero(p));
         } catch (IOException | JSONException e) {
-            parte.delete(); if (g != null && novo.exists()) avisa("e", "pronta", "nome", g.versionName, "guardada", true); else avisa("e", "semRede", "pedido", pedido);
+            parte.delete(); if (g != null && novo.exists()) avisa("e", "pronta", "nome", g.versionName, "numero", numero(g), "guardada", true); else avisa("e", "semRede", "pedido", pedido);
         }
     }
     private void baixa(String nome) throws IOException {

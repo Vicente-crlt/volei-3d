@@ -1,12 +1,12 @@
 Vôlei 3D, de graça, para Windows, celular e TV.
 
-## Novo na 1.1.0
+## Novidades desta atualização
 
 - **Mais leve no celular e na TV:** atletas, piso e torcida mais simples de desenhar, e a memória das camisas é devolvida no fim de cada partida. Aparelhos de até 2 GB começam em uma imagem mais leve.
 - **Iniciante no celular:** o ataque mira sozinho no melhor ponto da quadra. É só apertar o botão.
 - **Atualização no Android:** o jogo procura versão nova, baixa pelo Wi-Fi e abre a instalação. Dá para desligar em Configurações, Versão.
 
-Quem tem a 1.0.0 instala esta por cima uma vez. A carreira continua.
+Quem já tinha o jogo no Android instala este arquivo por cima uma vez, e a carreira continua. Se o Android recusar, a cópia é das primeiras, com outra chave: nesse caso é preciso desinstalar antes, e a carreira daquele aparelho se perde.
 
 ## Baixar
 
