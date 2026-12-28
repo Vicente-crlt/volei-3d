@@ -13,7 +13,7 @@ module.exports = ({ destino = ["239.255.255.250", 1900], aceita = deCasa, espera
   });
   // acha os roteadores: { local, url }
   const procura = () => new Promise((ok) => {
-    const achou = new Map(), redes = Object.values(os.networkInterfaces()).flat().filter((x) => x.family === "IPv4" && (!x.internal || destino[0].startsWith("127."))), S = [];
+    const achou = new Map(), redes = Object.values(os.networkInterfaces()).flat().filter((x) => x.family === "IPv4" && x.internal === destino[0].startsWith("127.")), S = [];
     for (const x of redes) { const s = dgram.createSocket("udp4"); S.push(s); s.on("error", () => {}); s.on("message", (m, r) => { const u = /^location:\s*(\S+)/im.exec(m.toString())?.[1]; try { const U = new URL(u); if (U.protocol === "http:" && U.hostname === r.address && aceita(r.address)) achou.set(U.href, { local: x.address, url: U }); } catch { /* resposta estranha */ } });
       s.bind(0, x.address, () => { for (const v of [1, 2]) s.send(`M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: "ssdp:discover"\r\nMX: 2\r\nST: urn:schemas-upnp-org:device:InternetGatewayDevice:${v}\r\n\r\n`, destino[1], destino[0], () => {}); }); }
     setTimeout(() => { for (const s of S) try { s.close(); } catch { /* já fechou */ } ok([...achou.values()]); }, espera);
