@@ -110,7 +110,7 @@ No seu computador:
 | Android | JDK 17, Gradle 8.11 e Android SDK 35 | `cd apk`, `gradle assembleRelease` |
 | PS2 | Node 26, Python 3 e bash | `cd ps2`, `npm ci`, `bash tools/iso.sh` |
 
-Sem uma chave sua, o APK sai com uma chave de teste, que muda a cada compilação: o Android só aceita a versão nova depois de remover a antiga. Para evitar isso, guarde nos segredos do repositório `CHAVE_BASE64` (o arquivo da chave em base64), `CHAVE_SENHA` e `CHAVE_NOME`.
+Sem uma chave sua, o APK sai com uma chave de teste, que muda a cada compilação: o Android só aceita a versão nova depois de remover a antiga. Para evitar isso, guarde nos segredos do repositório `CHAVE_BASE64` (o arquivo da chave em base64) e `CHAVE_SENHA`. O nome da chave é achado sozinho.
 
 ### Abrir no PS2
 
