@@ -1,6 +1,6 @@
 // Confere os jogos de fim de semana com uma pessoa simulada: joga no tempo, fica parada, aperta sem parar, pede golpes. Uso: node tools/check_lazer.mjs [partidas]
 import fs from "node:fs"; import { Lazer } from "../src/lazer.js"; import { JOGOS } from "../src/career/data/lazer.js"; import { Rng } from "../src/career/rng.js";
-const am = JSON.parse(fs.readFileSync("assets/anims.json")), clips = Object.fromEntries(am.anims.map((c) => [c.name, c])), n = +(process.argv[2] || 4), so = process.argv[3]; let mau = 0; const ok = (c, t) => { if (!c) mau++; console.log(c ? "ok   " : "FALHA", t); };
+const am = JSON.parse(fs.readFileSync(new URL("../assets/anims.json", import.meta.url))), clips = Object.fromEntries(am.anims.map((c) => [c.name, c])), n = +(process.argv[2] || 4), so = process.argv[3]; let mau = 0; const ok = (c, t) => { if (!c) mau++; console.log(c ? "ok   " : "FALHA", t); };
 const joga = (jogo, bot, se, help = true, level = 0.55, sk = 0.7) => { const R = new Rng(jogo + bot + se), I = { mx: 0, mz: 0, run: false, press: {}, wheel: 0, aimYaw: 0, aimPitch: -0.14 }; let av = 0, q = [];
   const M = new Lazer(clips, { jogo, level, beginner: help, random: () => R.next(), teams: [0, 1].map((i) => ({ name: "T" + i, players: [0, 1].map((k) => ({ sk: i ? 0.2 + level * 0.6 : k ? 0.6 : sk, h: 1.03 })) })), onEvent: (e, d) => { if (e === "golpe") q.push(d.q); } }); M.input = I; let last = null, mk = {}, seg = 0;
   while (M.state !== "over" && M.t < 1500) { const A = M.plano, p = M.human; I.press = {};

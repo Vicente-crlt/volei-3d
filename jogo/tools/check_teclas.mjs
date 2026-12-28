@@ -1,6 +1,6 @@
 // Um aperto só, em momento sorteado depois que a bola sai: a ação tem que acontecer. Uso: node tools/check_teclas.mjs [jogo]
 import fs from "node:fs"; import { Lazer } from "../src/lazer.js"; import { Rng } from "../src/career/rng.js";
-const am = JSON.parse(fs.readFileSync("assets/anims.json")), clips = Object.fromEntries(am.anims.map((c) => [c.name, c])); let mau = 0;
+const am = JSON.parse(fs.readFileSync(new URL("../assets/anims.json", import.meta.url))), clips = Object.fromEntries(am.anims.map((c) => [c.name, c])); let mau = 0;
 for (const jogo of process.argv[2] ? [process.argv[2]] : ["areia", "futvolei", "voleimesa", "futmesa"]) { const C = {}; const nao = {}; for (let s = 0; s < 5; s++) { const R = new Rng("k" + s), I = { mx: 0, mz: 0, press: {}, wheel: 0, aimYaw: 0, aimPitch: -0.1 }, M = new Lazer(clips, { jogo, level: 0.5, beginner: true, random: () => R.next(), teams: [0, 1].map((i) => ({ name: "T" + i, players: [0, 1].map(() => ({ sk: 0.7, h: 1.03 })) })), onEvent() {} }); M.input = I; let u = null, fila = null, esp = null, nb = null;
   while (M.state !== "over" && M.t < 260) { I.press = {}; const p = M.human, A = M.plano, S = M.ball.shot; if (M.state === "serve" && M.server === p && M.t - M.t0 > 1.2) I.press.jump = true;
     if (S !== u && A?.p === p && !A.feito && !A.fora && M.state === "rally") { u = S; const pp = A.n === 1 && R.next() < 0.3; fila = { S, k: A.n === 1 ? (pp ? "dive" : "receive") : A.n === 2 ? "set" : "jump", at: M.t + R.next() * Math.max(0.1, A.inicio - M.t), n: A.n }; }
