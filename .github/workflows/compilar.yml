@@ -5,6 +5,10 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      trocar:
+        description: "Versão já publicada que recebe os arquivos novos, como v1.0.0. Vazio: só compila"
+        default: ""
 permissions:
   contents: read
 concurrency:
@@ -49,12 +53,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with: { gradle-version: "8.11.1" }
       - name: Chave própria, se houver
-        env: { CHAVE_BASE64: "${{ secrets.CHAVE_BASE64 }}" }
+        env: { CHAVE_BASE64: "${{ secrets.CHAVE_BASE64 }}", CHAVE_SENHA: "${{ secrets.CHAVE_SENHA }}", TROCAR: "${{ inputs.trocar }}" }
         run: |
-          if [ -n "$CHAVE_BASE64" ]; then echo "$CHAVE_BASE64" | base64 -d > "$RUNNER_TEMP/chave.jks"; echo "CHAVE_ARQUIVO=$RUNNER_TEMP/chave.jks" >> "$GITHUB_ENV"; fi
+          if [ -n "$CHAVE_BASE64" ]; then bash apk/chave.sh "$RUNNER_TEMP/chave.p12" >> "$GITHUB_ENV"
+          elif [ -n "$TROCAR" ]; then echo "Falta a chave própria: não troco arquivos publicados por outros com chave de teste"; exit 1; fi
       - run: gradle assembleRelease --no-daemon
         working-directory: apk
-        env: { CHAVE_SENHA: "${{ secrets.CHAVE_SENHA }}", CHAVE_NOME: "${{ secrets.CHAVE_NOME }}" }
+        env: { CHAVE_SENHA: "${{ secrets.CHAVE_SENHA }}" }
       - run: mv apk/app/build/outputs/apk/celular/release/app-celular-release.apk Volei-3D.apk && mv apk/app/build/outputs/apk/tv/release/app-tv-release.apk Volei-3D-TV.apk
       - uses: actions/upload-artifact@v7
         with: { name: android, path: Volei-3D.apk, if-no-files-found: error }
@@ -76,7 +81,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: ps2, path: ps2/volei_ps2.iso, if-no-files-found: error }
   publicar:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.trocar != ''
     needs: [conferir, exe, apk, iso]
     runs-on: ubuntu-latest
     permissions:
@@ -90,7 +95,7 @@ jobs:
         with: { path: fonte, sparse-checkout: docs }
       # serve para a etiqueta enviada pelo git e para a versão criada na página do GitHub
       - run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --title "Vôlei 3D $GITHUB_REF_NAME" --notes-file fonte/docs/NOVIDADES.md
-          gh release edit "$GITHUB_REF_NAME" --title "Vôlei 3D $GITHUB_REF_NAME" --notes-file fonte/docs/NOVIDADES.md
-          gh release upload "$GITHUB_REF_NAME" prontos/* --clobber
-        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+          if [ -z "$TROCAR" ]; then gh release view "$V" >/dev/null 2>&1 || gh release create "$V" --verify-tag --title "Vôlei 3D $V" --notes-file fonte/docs/NOVIDADES.md; fi
+          gh release edit "$V" --title "Vôlei 3D $V" --notes-file fonte/docs/NOVIDADES.md
+          gh release upload "$V" prontos/* --clobber
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", TROCAR: "${{ inputs.trocar }}", V: "${{ inputs.trocar || github.ref_name }}" }
