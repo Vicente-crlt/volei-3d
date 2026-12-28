@@ -141,7 +141,7 @@ Conferir: `node tools/check_career.mjs` (44 verificações), `node tools/sim_tre
 ## Partida: botão cedo, insistência, olhar e rodízio (vale também no jogo rápido)
 
 - O botão vale se apertado até meio segundo antes da hora. Mais cedo que isso não fica guardado nem atrapalha: é só apertar de novo. Se a pessoa não joga a bola, um colega tenta. A exceção é o ataque: Espaço vale desde que o levantamento sai (1,5 s). Na praia, onde a bola voa mais, R e L valem 1,2 s.
-- Iniciante: o jogo só leva a pessoa até a bola. Sacar, receber, levantar, atacar e bloquear saem só com o botão, em todos os jogos (`node tools/check_iniciante.mjs`). Na bola rápida do central, Espaço na hora da corrida.
+- Iniciante: o jogo só leva a pessoa até a bola. Sacar, receber, levantar, atacar e bloquear saem só com o botão, em todos os jogos (`node tools/check_iniciante.mjs`). Na tela de toque, o ataque mira sozinho no melhor ponto (`node tools/mede_mira.mjs`). Na bola rápida do central, Espaço na hora da corrida.
 - Os jogadores correm atrás de qualquer bola que ainda dê para salvar. Salvar no limite sai mais torto.
 - O mouse (ou o dedo) gira a visão a volta toda, sem tecla.
 - Quando o time recupera o saque, todos trotam para a posição seguinte, inclusive o sacador, e só depois sai o apito.

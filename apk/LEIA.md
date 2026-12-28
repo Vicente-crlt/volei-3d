@@ -1,6 +1,6 @@
 # Versão de Android
 
-Aplicativo com um WebView que abre a pasta `jogo` sem usar internet. `Ponte.java` cuida das salas por Wi-Fi e Bluetooth.
+Aplicativo com um WebView que abre a pasta `jogo`. A página não acessa a internet. `Ponte.java` cuida das salas por Wi-Fi e Bluetooth. `Atualiza.java` procura versão nova: lê o `versao.json` da última versão publicada, baixa o APK do aparelho e chama o instalador do Android, que só aceita a mesma chave. Se você publicar a sua cópia com outra chave, troque o endereço `BASE` nesse arquivo.
 
 São dois aplicativos do mesmo código: `celular` e `tv`. O de TV aparece na tela inicial da Android TV e abre `jogo.html?tv`. Nele, `ControleTv.java` lê o controle remoto e os controles sem fio e manda para `jogo/src/tv.js`.
 

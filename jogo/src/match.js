@@ -548,8 +548,20 @@ export class Match {
     if (!p.esp || p.base === "libero") return false; const L = CHUTE_PRAIA.filter(([id]) => this.tem(p, id)); if (!L.length) return false; const o = this.option(p, L.map(([, clip, x]) => [clip, x]), (n) => (/^al_/.test(n) ? Math.PI : 0), S); if (!o || p.T.s * o.P[2] > 4.5 || (!p.front && p.T.s * o.P[2] < LINE3 && o.P[1] > this.net)) return false;
     return take(o, (P) => { this.register(p); p.box.atk++; this.setBy = null; this.src = { kind: "spike", p }; this.emit("hit", { kind: "spike", power: 0.7, p }); this.emit("aviso", { name: CHUTE_PRAIA.find(([, c]) => c === o.name)[3] }); const t = this.aimOver(P), Q = [clamp(t.x + this.gauss() * 0.5, -4.6, 4.6), RB, t.z + this.gauss() * 0.6]; this.shoot(P, Q, this.overT(P, Q, 0.5 + 0.05 * hyp(Q[0] - P[0], Q[2] - P[2]), 9.81, 0.12), { kind: "tip", by: p }); this.teams[1 - p.T.i].react += 0.15; });
   }
+  // iniciante na tela de toque (input.auto): o ataque vai sozinho para o melhor ponto. O saque continua com a mira da pessoa
+  miraSo() { return !!this.input?.auto && this.beginner && this.state === "rally"; }
+  melhorPonto(P) {   // longe de quem defende, por fora do bloqueio e com folga das linhas. Sem sorteio, para dar igual em todos os aparelhos
+    const i = this.meu(), s = this.teams[i].s, D = this.court(this.teams[1 - i]); let best = -99, o = null;
+    for (let x = -3.6; x < 3.7; x += 0.6) for (let d = 3; d < 8.1; d += 0.5) {
+      const z = -s * d, nx = P[0] + (x - P[0]) * Math.abs(P[2]) / (Math.abs(P[2]) + d); let v = 9;
+      for (const q of D) { const rede = Math.abs(q.z) < 1.6; v = Math.min(v, hyp(q.x - x, q.z - z) * (rede ? 1.3 : 1)); if (rede && (q.front || q.act?.block)) v -= 2.5 * Math.max(0, 0.75 - Math.abs(q.x - nx)); }
+      v -= 0.18 * hyp(x - P[0], z - P[2]);   // bola curta chega antes
+      if (v > best) { best = v; o = { x, z }; }
+    }
+    return o;
+  }
   // quem joga do lado de lá (um contra o outro) mira com a quadra virada
-  aimOver(P) { if (!this.meu()) return this.miraLa(P); const o = this.miraLa([-P[0], P[1], -P[2]]); return { x: -o.x, z: -o.z }; }
+  aimOver(P) { if (this.miraSo()) return this.melhorPonto(P); if (!this.meu()) return this.miraLa(P); const o = this.miraLa([-P[0], P[1], -P[2]]); return { x: -o.x, z: -o.z }; }
   aimOwn(P) { if (!this.meu()) return this.miraCa(P); const o = this.miraCa([-P[0], P[1], -P[2]]); return { x: -o.x, z: -o.z }; }
   miraLa(P) {   // do lado de lá: direção pela câmera, profundidade pela altura do olhar. alvo = [-1 a 1, -1 a 1]: controle com mira direta, o ponto da quadra deles (para cima é o fundo)
     const G = this.input?.alvo; if (G) return { x: G[0] * 3.9, z: -(5.2 + G[1] * (G[1] > 0 ? 2.9 : 3.4)) };
@@ -706,7 +718,7 @@ export class Match {
     if (this.state === "toss" && this.server === p) { if (P.jump && p.act?.serve) { p.swing = p.act.t; p.act.forca = !!I.forca; } return; }
     if (this.state !== "rally") { if (P.receive && this.state !== "dead") this.guarda("receive"); return; }
     const ours = S && S.side === T.i, n = this.touch.team === T.i ? this.touch.n : 0, a = p.act;
-    if (P.jump && a?.name.startsWith("spike") && a.human) { a.swing = a.t; a.forca = !!I.forca; a.tip = I.alvo ? I.alvo[1] < -0.75 : I.aimPitch < -0.36; return; }
+    if (P.jump && a?.name.startsWith("spike") && a.human) { a.swing = a.t; a.forca = !!I.forca; a.tip = this.miraSo() ? false : I.alvo ? I.alvo[1] < -0.75 : I.aimPitch < -0.36; return; }
     const tecla = P.dive ? "dive" : P.receive ? "receive" : P.set ? "set" : P.jump ? "jump" : null; if (tecla) this.quer = null;
     if (this.busy(p)) { if (tecla && tecla !== "dive" && !/spike|block/.test(a.name)) this.guarda(tecla); return; }
     const W1 = !tecla && !p.buf && this.valeQuer(p), cedo = !!W1; if (W1) { if (W1.k !== "jump" && !(ours && n === W1.n)) return; P = { [W1.k]: true }; }

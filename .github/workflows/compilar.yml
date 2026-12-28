@@ -59,7 +59,7 @@ jobs:
           elif [ -n "$TROCAR" ]; then echo "Falta a chave própria: não troco arquivos publicados por outros com chave de teste"; exit 1; fi
       - run: gradle assembleRelease --no-daemon
         working-directory: apk
-        env: { CHAVE_SENHA: "${{ secrets.CHAVE_SENHA }}" }
+        env: { CHAVE_SENHA: "${{ secrets.CHAVE_SENHA }}", VERSAO: "${{ inputs.trocar || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || '' }}" }
       - run: mv apk/app/build/outputs/apk/celular/release/app-celular-release.apk Volei-3D.apk && mv apk/app/build/outputs/apk/tv/release/app-tv-release.apk Volei-3D-TV.apk
       - uses: actions/upload-artifact@v7
         with: { name: android, path: Volei-3D.apk, if-no-files-found: error }
@@ -98,4 +98,6 @@ jobs:
           if [ -z "$TROCAR" ]; then gh release view "$V" >/dev/null 2>&1 || gh release create "$V" --verify-tag --title "Vôlei 3D $V" --notes-file fonte/docs/NOVIDADES.md; fi
           gh release edit "$V" --title "Vôlei 3D $V" --notes-file fonte/docs/NOVIDADES.md
           gh release upload "$V" prontos/* --clobber
+          # por último: é por este arquivo que os aplicativos de Android descobrem a versão nova
+          printf '{"numero":%s,"nome":"%s"}\n' "$GITHUB_RUN_NUMBER" "${V#v}" > versao.json && gh release upload "$V" versao.json --clobber
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", TROCAR: "${{ inputs.trocar }}", V: "${{ inputs.trocar || github.ref_name }}" }

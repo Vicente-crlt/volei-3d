@@ -15,11 +15,12 @@ import android.webkit.WebViewClient;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 
-/** Mostra o jogo guardado dentro do APK. Não usa internet, só a rede local para jogar junto: o endereço é só um nome fixo, para o save continuar valendo. */
+/** Mostra o jogo guardado dentro do APK. A página não acessa a internet: a rede fica em Ponte (jogar junto) e Atualiza (versão nova). O endereço é só um nome fixo, para o save continuar valendo. */
 public class Jogo extends Activity {
     private static final String BASE = "https://volei.local/";
     private WebView tela;
     private Ponte ponte;
+    private Atualiza atualiza;
     private ControleTv controle;   // só na versão de TV
 
     @Override protected void onCreate(Bundle b) {
@@ -49,6 +50,8 @@ public class Jogo extends Activity {
         tela.addJavascriptInterface(ponte, "PonteAndroid");   // só a página guardada no APK abre aqui dentro
         boolean tv = getResources().getBoolean(R.bool.tv);
         if (tv) { controle = new ControleTv(this, tela); tela.addJavascriptInterface(controle, "PonteTV"); tela.setFocusable(true); tela.setFocusableInTouchMode(true); }
+        atualiza = new Atualiza(this, tela, tv);
+        tela.addJavascriptInterface(atualiza, "PonteAtualiza");
         setContentView(tela);
         if (tv) tela.requestFocus();
         tela.loadUrl(BASE + (tv ? "jogo.html?tv" : "jogo.html"));
@@ -83,7 +86,7 @@ public class Jogo extends Activity {
     @Override protected void onPause() { if (controle != null) controle.solta(); tela.onPause(); super.onPause(); }
     @Override protected void onResume() { super.onResume(); tela.onResume(); }
     @Override public void onRequestPermissionsResult(int p, String[] n, int[] r) { super.onRequestPermissionsResult(p, n, r); ponte.respondeu(p, r); }
-    @Override protected void onDestroy() { if (controle != null) controle.fecha(); ponte.fecha(); tela.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { if (controle != null) controle.fecha(); ponte.fecha(); atualiza.fecha(); tela.destroy(); super.onDestroy(); }
     /** Voltar minimiza em vez de fechar, para não perder a partida. */
     @Override public void onBackPressed() { moveTaskToBack(true); }
 }

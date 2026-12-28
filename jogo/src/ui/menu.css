@@ -20,6 +20,7 @@
 #its .z.on:before{display:none}#its .z.on span,#its .z.on i{background:var(--y);color:var(--b)}#its .z.on img{transform:scale(1.05)}
 #bco{display:flex;flex-wrap:wrap;align-items:center;gap:calc(6*var(--u)) calc(34*var(--u));padding:calc(12*var(--u)) calc(48*var(--u)) calc(16*var(--u))}
 #menu #bco button{padding:calc(9*var(--u)) 0;font-size:calc(20*var(--u));font-weight:700;border-bottom:calc(3*var(--u)) solid transparent}#menu #bco [data-go=tecnico]{padding:calc(9*var(--u)) calc(18*var(--u));background:#0b2036}
+#menu #bco .nova{padding:calc(9*var(--u)) calc(18*var(--u));background:var(--y);color:var(--b)}.nv{display:flex;flex-wrap:wrap;align-items:center;gap:calc(8*var(--u)) calc(22*var(--u));font-size:calc(19*var(--u))}.nv span{flex:1 1 16em}#menu .nv .cp{padding:calc(9*var(--u)) calc(20*var(--u))}#menu .nv .cp:disabled{opacity:.5}
 #menu #bco button:hover,#menu #bco button:focus-visible{border-color:var(--y)}
 @media(prefers-reduced-motion:reduce){#its .z img{transition:none}}
 /* pausa: a quadra continua aparecendo atrás */
@@ -55,7 +56,7 @@
 @media(max-width:900px),(max-height:520px){
 #t-main .st{display:block!important;padding:0 0 max(16px,env(safe-area-inset-bottom))!important}#t-main .topo{padding:14px 16px;gap:12px;flex-wrap:wrap}#t-main .topo img{width:56px;height:56px}#menu #t-main h1{font-size:40px;margin:0}#t-main #aviso{min-height:0;margin:0;font-size:15px}#menu #t-main #pix{margin:0;padding:10px 14px}#menu #t-main .fita{position:relative;height:22px;border-top-width:6px}.fita:before{left:12px}.fita:after{right:12px}#its .z i{display:none!important}
 #menu #t-main #its{width:auto;margin:0 12px;padding:8px;gap:22px 8px;grid-template-rows:none;grid-auto-rows:minmax(118px,30vw);grid-template-columns:repeat(2,minmax(0,1fr));background:var(--wood)}#its .z b{font-size:19px}#its .z small{font-size:13px}#its .z span{padding:7px 9px;max-width:100%}#its .z b{font-size:clamp(15px,4.4vw,19px)}
-#menu #bco{padding:12px 16px;gap:4px 22px}#menu #bco button{min-height:44px;font-size:17px;padding:8px 0}#menu #bco [data-go=tecnico]{padding:8px 16px}
+#menu #bco{padding:12px 16px;gap:4px 22px}#menu #bco button{min-height:44px;font-size:17px;padding:8px 0}#menu #bco [data-go=tecnico],#menu #bco .nova{padding:8px 16px}.nv{font-size:16px}#menu .nv .cp{min-height:44px;padding:10px 18px}
 #menu.pausa #t-main .st{min-height:100vh}#menu.pausa #t-main #its{margin-top:16px;padding:0 16px;background:none}
 #menu #kab,#kcx{position:static;width:auto;max-height:none}#kcx{margin-top:14px}
 #lados{--u:.86px;font-size:15px}#lados header,#lados footer{padding:12px 16px}.lq{margin:0 12px}#lados footer{flex-wrap:wrap}.ll{height:60px;grid-template-columns:44px minmax(0,1fr) 44px}#lados .vai{width:44px;height:56px}}

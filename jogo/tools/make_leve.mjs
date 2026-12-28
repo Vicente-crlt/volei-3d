@@ -1,0 +1,11 @@
+// Malha simples do atleta para celular e TV: os mesmos pontos do player_mini, com menos triângulos. Grava assets/player_leve.bin e .json.
+// Precisa do meshoptimizer (npm i meshoptimizer em outra pasta). Uso: node tools/make_leve.mjs <pasta do node_modules>
+import fs from "node:fs"; import { pathToFileURL } from "node:url"; import path from "node:path";
+const { MeshoptSimplifier: S } = await import(pathToFileURL(path.resolve(process.argv[2] || "node_modules", "meshoptimizer/index.js"))); await S.ready;
+const D = new URL("../assets/", import.meta.url), meta = JSON.parse(fs.readFileSync(new URL("player_mini.json", D))), b = fs.readFileSync(new URL("player_mini.bin", D)), buf = b.buffer.slice(b.byteOffset, b.byteOffset + b.length), A = meta.attributes, f32 = (k) => new Float32Array(buf, A[k].offset, A[k].count), P = f32("position"), N = f32("normal"), W = f32("skinWeight"), J = new Uint8Array(buf, A.skinIndex.offset, A.skinIndex.count), ix = new Uint16Array(buf, A.index.offset, A.index.count);
+// quanto fica de cada parte. Cabeça e camisa têm triângulos demais para uma tela pequena
+const FICA = { head: 0.3, jersey: 0.26, tank: 0.36, shorts: 0.34, skin_b: 0.4, skin_f: 0.36, skin_t: 0.5, skin: 0.6, skin_l: 0.6, pad: 0.5 }, out = [], groups = [];
+// além da forma, respeita a direção da superfície e o osso que manda em cada ponto (senão o cotovelo e o joelho dobram torto)
+const n = P.length / 3, at = new Float32Array(n * 5); for (let v = 0; v < n; v++) { for (let k = 0; k < 3; k++) at[v * 5 + k] = N[v * 3 + k]; let m = 0, h = 0; for (let k = 0; k < 4; k++) { m += (J[v * 4 + k] % 7) * W[v * 4 + k]; h += (J[v * 4 + k] % 5) * W[v * 4 + k]; } at[v * 5 + 3] = m; at[v * 5 + 4] = h; }
+for (const g of meta.groups) { const I = new Uint32Array(ix.subarray(g.start, g.start + g.count)), alvo = Math.floor((g.count * (FICA[g.mat] || 0.6)) / 3) * 3, [r] = S.simplifyWithAttributes(I, P, 3, at, 5, [0.4, 0.4, 0.4, 0.15, 0.15], null, alvo, 0.2, ["LockBorder"]); groups.push({ mat: g.mat, start: out.length, count: r.length }); for (const i of r) out.push(i); console.log(g.mat.padEnd(10), g.count / 3, "->", r.length / 3); }
+fs.writeFileSync(new URL("player_leve.bin", D), Buffer.from(new Uint16Array(out).buffer)); fs.writeFileSync(new URL("player_leve.json", D), JSON.stringify({ groups }));

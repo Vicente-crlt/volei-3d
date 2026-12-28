@@ -11,7 +11,7 @@ const swap = (a) => { for (let i = 0; i < a.length; i += 3) { const y = a[i + 1]
 // movimentos que mudam de lado no canhoto
 export const HANDED = /^(spike|serve|set_onehand|ritual|dive|set_dive|fist|dig_foot|set_foot|ft_(pe$|coxa|ombro|pinga|voleio|cintura|saque|letra|shark|aguia)|al_(cal|dorme_pe$|ecl|esc|bic|cam))/;
 
-export async function loadPlayer(quality = "player") {
+export async function loadPlayer(quality = "player", pequeno = false) {   // pequeno: rosto em 512, para celular e TV
   const [meta, buf, am, ab, cm, cb] = await Promise.all([json(quality + ".json"), bin(quality + ".bin"), json("anims.json"), bin("anims.bin"), json("cenas.json"), bin("cenas.bin")]);
   const g = new THREE.BufferGeometry();
   for (const [name, a] of Object.entries(meta.attributes)) {
@@ -26,7 +26,7 @@ export async function loadPlayer(quality = "player") {
   }
   g.computeBoundingSphere();
   const tex = async (f, srgb) => { const t = await new THREE.TextureLoader().loadAsync(new URL(f, base).href); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
-  const [face, mask] = await Promise.all([tex("face.png", true), tex("face_mask.png", false)]);
+  const [face, mask] = await Promise.all([tex(pequeno ? "face_p.png" : "face.png", true), tex(pequeno ? "face_mask_p.png" : "face_mask.png", false)]);
   const clips = {};
   for (const a of am.anims) clips[a.name] = { ...a, data: new Int16Array(ab, a.offset, a.frames * (3 + am.bones * 4)) };
   for (const a of cm.anims) clips[a.name] = { ...a, data: new Int16Array(cb, a.offset, a.frames * (3 + cm.bones * 4)) };   // comemorações e gestos das cenas
@@ -34,7 +34,8 @@ export async function loadPlayer(quality = "player") {
   const swapB = meta.bones.map((b) => { const o = b.name.startsWith("r_") ? "l_" + b.name.slice(2) : b.name.startsWith("l_") ? "r_" + b.name.slice(2) : b.name; return meta.bones.findIndex((x) => x.name === o); });
   const mx = (p) => p && [-p[0], ...p.slice(1)];
   for (const c of Object.values(clips)) if (HANDED.test(c.name)) c.left = { ...c, mir: swapB, root: c.root?.map(mx), ball: c.ball && { ...c.ball, cp: mx(c.ball.cp), path: c.ball.path?.map(mx), carry: c.ball.carry?.map(mx) } };
-  return { geometry: g, bones: meta.bones, mats: meta.groups.map((x) => x.mat), face, mask, clips, fps: am.fps };
+  let simples = null; if (pequeno && quality === "player_mini") { const [m, b] = await Promise.all([json("player_leve.json"), bin("player_leve.bin")]); simples = { index: new Uint16Array(b), groups: m.groups }; }   // menos triângulos, com os mesmos pontos
+  return { simples, geometry: g, bones: meta.bones, mats: meta.groups.map((x) => x.mat), face, mask, clips, fps: am.fps };
 }
 
 // estampas da carreira, na cor do detalhe. A metade direita da textura é sempre o lado direito do corpo, na frente e nas costas
@@ -56,9 +57,9 @@ export function desenhaEscudo(x, forma, fundo, traco) {
   x.strokeStyle = traco; x.lineWidth = 2.4; x.beginPath(); x.arc(0, 0, 10.5, 0, 7); x.moveTo(-10, -2); x.quadraticCurveTo(0, -7, 6, 8); x.moveTo(1, -10); x.quadraticCurveTo(2, 0, -8, 6); x.moveTo(10, -1); x.quadraticCurveTo(3, -3, 1, -10); x.stroke();
 }
 // camisa: cor, detalhe lateral e número (desenhado numa textura; frente e costas)
-function jerseyTexture(o) {
-  const c = document.createElement("canvas"); c.width = 1024; c.height = 512;
-  const x = c.getContext("2d");
+function jerseyTexture(o, k0 = 1) {
+  const c = document.createElement("canvas"); c.width = 1024 * k0; c.height = 512 * k0;
+  const x = c.getContext("2d"); x.scale(k0, k0);
   for (const [k, back] of [[0, false], [512, true]]) {
     x.fillStyle = o.color; x.fillRect(k, 0, 512, 512);
     if (ESTAMPA[o.estampa]) { x.save(); x.translate(k, 0); x.beginPath(); x.rect(0, 0, 512, 512); x.clip(); x.fillStyle = o.accent; ESTAMPA[o.estampa](x, back, o); x.restore(); }
@@ -179,8 +180,50 @@ export function makeMaterials(L, o) {
       vec3 hc = diffuseColor.rgb * (0.42 + 0.80 * st * (0.6 + 0.8 * st2)); hc += diffuseColor.rgb * 0.35 * smoothstep(0.55, 0.95, st2);
       diffuseColor.rgb = mix(mix(uSkin * vec3(0.72, 0.62, 0.58), hc, 0.62), hc, dens);`,
     bump: `normal = bump(normal, st + 0.5 * st2, ${k === "side" || k === "bun" ? "0.0011" : "0.0008"} * smoothstep(0.0, 0.02, vHl));` }); m.visible = k === style; return m; };
+  all.head.addEventListener("dispose", () => jt.dispose());   // a camisa é uma textura por atleta: sem isto ela ficava na memória depois da partida
   if (nu) all.jersey.visible = all.tank.visible = false; if (praia) for (const k of ["pad", "sock", "shoe", "sole"]) all[k].visible = false;
   return L.mats.map((m) => m.startsWith("hair_") ? hm(m.slice(5)) : all[m]);
+}
+
+// ---- desenho leve, para celular e TV: o atleta inteiro numa peça só, com cores lisas e sem as contas de tecido e pele
+const PARTE = { head: 1, jersey: 2, tank: 3, shorts: 4, pad: 5, sock: 6, shoe: 7, sole: 8 };
+function malhaLeve(L, o) {
+  const nu = !!o.semCamisa, praia = !!o.praia, tank = !!o.tank, estilo = o.hairStyle || "fade";
+  const usa = (m) => (m.startsWith("hair_") ? m.slice(5) === estilo : { skin_j: !tank && !nu, skin_t: tank && !nu, skin_l: !praia, skin_f: praia, skin_b: nu, jersey: !tank && !nu, tank: tank && !nu, pad: !praia, sock: !praia, shoe: !praia, sole: !praia }[m] ?? true);
+  const id = [nu, praia, tank, HAIRS.includes(estilo) ? estilo : ""].join(), C = (L.leves ||= new Map()); if (C.has(id)) return C.get(id);
+  const G = L.geometry, ix = L.simples?.index || G.index.array, orig = [], parte = [], idx = [];
+  (L.simples?.groups || G.groups).forEach((g, i) => { const m = L.mats[i]; if (!usa(m)) return; const n = m.startsWith("hair_") ? 9 : PARTE[m] || 0, novo = new Map(); for (let k = g.start; k < g.start + g.count; k++) { let v = novo.get(ix[k]); if (v == null) { v = orig.length; novo.set(ix[k], v); orig.push(ix[k]); parte.push(n); } idx.push(v); } });
+  const g = new THREE.BufferGeometry(); g.setIndex(idx);
+  for (const [k, a] of Object.entries(G.attributes)) { const s = a.itemSize, q = new a.array.constructor(orig.length * s); orig.forEach((v, i) => { for (let j = 0; j < s; j++) q[i * s + j] = a.array[v * s + j]; }); g.setAttribute(k, new THREE.BufferAttribute(q, s, a.normalized)); }
+  g.setAttribute("parte", new THREE.BufferAttribute(new Float32Array(parte), 1)); g.computeBoundingSphere(); C.set(id, g); return g;
+}
+function materialLeve(L, o) {
+  const cor = (c) => new THREE.Color(c), jt = jerseyTexture(o, 0.5), m = new THREE.MeshLambertMaterial(), preto = cor("#000000");
+  const U = { uJ: { value: jt }, uFace: { value: L.face }, uMask: { value: L.mask }, uCut: { value: o.hairStyle === "bald" ? 0.22 : 0.86 }, uCalca: { value: o.calca ? 1 : 0 }, uC: { value: [cor(o.skin), cor(o.accent), preto, preto, cor(o.shorts), cor(o.pad || "#17181c"), cor(o.sock || "#f2f2f0"), cor(o.shoe || "#f4f5f7"), cor(o.sole || "#b9814a"), cor(o.hair)] } };
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, U);
+    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute float ao; attribute float hl; attribute float parte; attribute vec3 rest; varying vec4 vX; varying vec3 vR; flat varying int vP;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvX = vec4(uv.x * 0.5 + (normal.z > 0.0 ? 0.5 : 0.0), uv.y, ao, hl); vR = vec3(rest.x, -rest.z, rest.y); vP = int(parte + 0.5);");
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>
+varying vec4 vX; varying vec3 vR; flat varying int vP; uniform sampler2D uJ; uniform sampler2D uFace; uniform sampler2D uMask; uniform float uCut; uniform float uCalca; uniform vec3 uC[10];
+float ln(float d){ float w = max(fwidth(d), 1e-5); return clamp(0.5 - d / w, 0.0, 1.0); }`)
+      .replace("#include <color_fragment>", `vec3 q = vec3(abs(vR.x), vR.y, vR.z), K = uC[0], sb = vec3(0.42);
+      if (vP == 0) { sb = vec3(0.62, 0.40, 0.34); if (uCalca > 0.5 && vR.z < 1.02 && q.x < 0.29) K = vec3(0.0033, 0.0144, 0.0369); }
+      else if (vP == 1) { sb = vec3(0.62, 0.40, 0.34); vec2 fu = vec2((vR.x + 0.1) / 0.2, (vR.z - 1.62) / 0.24); float ft = smoothstep(0.0, 0.026, vR.y - 0.3 * max(0.0, q.x - 0.066)) * smoothstep(0.03, 0.12, fu.y) * smoothstep(0.98, 0.9, fu.y), eye = mix(1.0, texture2D(uMask, fu).r, ft);
+        K = mix(vec3(0.92), texture2D(uFace, fu).rgb, ft) * mix(vec3(1.0), K * 1.087, eye); K = mix(K, uC[9] * 1.05, smoothstep(-0.011, 0.004, vX.w) * uCut); }
+      else if (vP < 4) { bool T = vP == 3; K = texture2D(uJ, vX.xy).rgb; float side = max(max(abs(q.y + 0.006) - mix(0.050, 0.010, smoothstep(1.00, 1.33, q.z)), q.z - 1.335), q.x - mix(0.215, 0.170, smoothstep(1.10, 1.25, q.z)));
+        float cuff = T ? (length(vec2((q.y + 0.008) / 0.082, (q.z - 1.425) / 0.108)) - 1.0) * 0.09 : 0.140 - dot(q - vec3(0.183, -0.006, 1.468), vec3(0.6605, -0.0200, -0.7506)); if (T) cuff = max(cuff, 0.114 - q.x) - 0.009;
+        float neck = T ? length((q - vec3(0.0, 0.016, 1.562)) / vec3(0.078, 0.094, 0.082)) - 1.14 : length((q - vec3(0.0, 0.012, 1.562)) / vec3(0.074, 0.090, 0.066)) - 1.17;
+        K = mix(K, uC[1], max(max(ln(side), ln(cuff) * (T ? step(1.25, q.z) : step(0.2, q.x))), ln(neck * 0.07))); }
+      else if (vP == 4) K = mix(uC[4], uC[1], max(ln(abs(q.y - 0.002) - 0.013) * step(0.12, q.x), ln(q.z - 0.707)));
+      else if (vP == 5) K = uC[5];
+      else if (vP == 6) K = mix(uC[6], uC[1], ln(abs(q.z - 0.252) - 0.006));
+      else if (vP == 7) { K = mix(uC[7], uC[1], ln(max(q.y + 0.040, 0.030 - q.z))); K = mix(K, vec3(0.93), ln(q.z - 0.034)); }
+      else if (vP == 8) K = uC[8];
+      else K = uC[9] * 0.82;
+      diffuseColor.rgb = K * mix(sb, vec3(1.0), smoothstep(0.25, 1.0, vX.z));`);
+  };
+  m.customProgramCacheKey = () => "leve"; m.addEventListener("dispose", () => jt.dispose()); return m;
 }
 
 // h = altura, w = largura: central mais alto e magro, líbero mais baixo e forte
@@ -198,7 +241,8 @@ export class Avatar {
       this.bones[i].position.set(b.p[0] - p[0], b.p[2] - p[2], -(b.p[1] - p[1]));
       if (b.parent >= 0) this.bones[b.parent].add(this.bones[i]);
     });
-    this.mesh = new THREE.SkinnedMesh(L.geometry, makeMaterials(L, look));
+    const leve = look.leve ?? L.leve; this.mesh = leve ? new THREE.SkinnedMesh(malhaLeve(L, look), [materialLeve(L, look)]) : new THREE.SkinnedMesh(L.geometry, makeMaterials(L, look));
+    if (leve && !this.mesh.geometry.groups.length) this.mesh.geometry.addGroup(0, Infinity, 0);
     this.mesh.add(this.bones[0]); this.mesh.updateMatrixWorld(true);
     this.mesh.bind(new THREE.Skeleton(this.bones));
     this.mesh.castShadow = true; this.mesh.receiveShadow = true; this.mesh.frustumCulled = false;
@@ -246,8 +290,7 @@ export class Avatar {
     return [r[i][0] + (r[i + 1][0] - r[i][0]) * k, r[i][1] + (r[i + 1][1] - r[i][1]) * k];
   }
   // vira pescoço e cabeça para um ponto do mundo (a bola), dentro do que o pescoço alcança. k = 0..1
-  lookAt(target, k = 1, dt = 1 / 60) {
-    this.root.updateMatrixWorld(true);
+  lookAt(target, k = 1, dt = 1 / 60) {   // getWorld... já acerta os ossos do caminho: não precisa refazer o corpo todo
     const chest = this.by.chest.getWorldQuaternion(qa), h = this.by.head.getWorldPosition(va);
     vb.copy(target).sub(h).normalize().applyQuaternion(qb.copy(chest).invert());   // direção vista do peito (frente = -Z)
     const yaw = Math.max(-1.05, Math.min(1.05, Math.atan2(-vb.x, -vb.z))), pitch = Math.max(-0.7, Math.min(0.95, Math.asin(Math.max(-1, Math.min(1, vb.y)))));
@@ -261,7 +304,7 @@ export class Avatar {
   }
   // bloqueio: inclina os dois braços erguidos para o lado (metros nas mãos, + = direita do jogador)
   leanArms(m) {
-    const an = Math.asin(Math.max(-0.7, Math.min(0.7, m / 0.6))); if (Math.abs(an) < 0.004) return; this.root.updateMatrixWorld(true);
+    const an = Math.asin(Math.max(-0.7, Math.min(0.7, m / 0.6))); if (Math.abs(an) < 0.004) return;
     va.set(0, 0, -1).applyQuaternion(this.root.getWorldQuaternion(qc)); const R = qc.setFromAxisAngle(va, an).clone();
     for (const n of ["r_upper", "l_upper"]) { const b = this.by[n], w = b.parent.getWorldQuaternion(qa); b.quaternion.premultiply(w).premultiply(R).premultiply(qb.copy(w).invert()); }
   }
