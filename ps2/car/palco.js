@@ -1,0 +1,19 @@
+// Palco 3D da carreira visto daqui: monta a lista de pessoas e manda em texto; quem desenha é src/palco.js.
+import { sorteiaFicha } from "../../jogo/src/career/start.js"; import { corpo } from "../../jogo/src/career/attributes.js"; import { Rng } from "../../jogo/src/career/rng.js";
+import LOCAL from "locais"; import { BUILD } from "../../jogo/src/player.js";
+const CAB = ["fade", "curly", "side", "bun", "buzz", "bald"], EST = ["lisa", "listras", "faixa", "diagonal", "degrade", "metade"], cor = (h) => parseInt(String(h || "#888888").slice(1, 7), 16), mil = (x) => Math.round(x * 1000);
+// a roupa em números: serve para o palco e para a partida
+export const roupa = (l) => { const o = { accent: "#ffffff", text: "#ffffff", shorts: "#1b2230", color: "#5a6a7a", skin: "#a86f4a", hair: "#1c1411", hairStyle: "fade", role: "outside", ...l }, b = { ...BUILD[o.role], ...o.build }; return { sk: cor(o.skin), hr: cor(o.hair), co: cor(o.color), ac: cor(o.accent), sh: cor(o.shorts), tx: cor(o.text), st: Math.max(0, CAB.indexOf(o.hairStyle)), es: Math.max(0, EST.indexOf(o.estampa)), tk: o.tank ? 1 : 0, nu: o.number === "" || o.number == null ? "" : String(o.number), em: o.escudo && o.escudo !== "nenhum" ? 1 : 0, pr: o.praia ? 1 : 0, sc: o.semCamisa ? 1 : 0, h: mil(b.h), w: mil(b.w), lf: o.lefty ? 1 : 0 }; };
+export function criarPalco(P) {   // P = { cena(json), vitrine(json), foca(id, anim), cala(), girar(mrad), animar(n), fecha() }
+  const pes = (look, id, x, z, yaw, clip = "stand") => ({ id, x: mil(x), z: mil(z), y: mil(yaw), cl: clip, l: roupa({ escudo: "nenhum", ...look }) });
+  return {
+    regiao() {}, foto: () => "", retrato: () => "", plano() {}, girar: (d) => P.girar(mil(d)), animar: (n) => P.animar(n), cala: () => P.cala(), foca: (id, anim) => P.foca(id || "", anim || ""), fecha: () => P.fecha(),
+    vitrine(look, { perto = "corpo", ang = null } = {}) { P.vitrine(JSON.stringify({ perto: perto === "rosto" ? 1 : 0, ang: ang === null ? null : mil(ang), g: [pes(look, "eu", LOCAL.vitrine.c[0], LOCAL.vitrine.c[1], 0)] })); },
+    cena(nome, pessoas, treino = null, vazio = false) {
+      const loc = LOCAL[nome], G = [], n = pessoas.length, d = loc.dir, lado = [Math.cos(d), -Math.sin(d)], poe = (...a) => G.push(pes(...a)), fora = pessoas.filter((p) => p.id !== "eu"), desl = (p) => (p.id === "eu" ? 0 : (fora.indexOf(p) - (fora.length - 1) / 2) * 0.85);
+      pessoas.forEach((p, i) => { const e = p.id === "eu"; if (loc.frente) { const k = e ? 1 : -1; poe(p.look, p.id, -0.25 * k + desl(p), k * 0.95, e ? 0 : Math.PI); return; } if (nome === "mesa") { poe(p.look, p.id, loc.c[0] + (e ? (fora.length > 1 ? 1.15 : 0.7) : desl(p) - (fora.length > 1 ? 0.35 : 0)), loc.c[1] - (e ? 1.6 : 0), e ? Math.PI : 0); return; } const u = (i - (n - 1) / 2) * 0.95; poe(p.look, p.id, loc.c[0] + lado[0] * u, loc.c[1] + lado[1] * u, d + Math.PI + (n > 1 ? Math.max(-0.5, Math.min(0.5, -u * 0.55)) : 0)); });
+      if (loc.fundo && !vazio) { const R = new Rng(nome); for (let i = 0; i < Math.min(4, loc.fundo); i++) { const f = sorteiaFicha(R), u = nome === "fila" ? -2.6 + i * 1.15 : -3.2 + i * 2.1, b = nome === "fila" ? 1.35 : 3.1; poe({ ...(treino || {}), number: "", color: treino ? treino.color : nome === "fila" ? R.pick(["#4d6b5a", "#7a4b46", "#3f5673", "#8a7a4f", "#5b4a6d"]) : i % 2 ? "#1f5fae" : "#f0b90b", skin: f.pele, hair: f.cabelo, hairStyle: f.estilo, role: f.role, build: corpo(f.altura, f.porte) }, "", loc.c[0] - Math.sin(d) * b + lado[0] * u, loc.c[1] - Math.cos(d) * b + lado[1] * u, nome === "fila" ? d + Math.PI / 2 : R.range(0, 6.2), nome === "fila" ? "stand" : R.pick(["stand", "idle"])); } }
+      P.cena(JSON.stringify({ mv: nome === "assinatura" ? "escritorio" : loc.moveis || "", dir: mil(d), cx: mil(loc.c[0]), cz: mil(loc.c[1]), fr: loc.frente ? 1 : 0, me: loc.mesa ? 1 : 0, n, g: G }));
+    },
+  };
+}

@@ -1,0 +1,22 @@
+{
+  "name": "volei-3d",
+  "productName": "Volei 3D",
+  "version": "1.0.0",
+  "description": "Jogo de vôlei 3D de código aberto",
+  "author": "Colaboradores do Vôlei 3D",
+  "license": "Apache-2.0",
+  "private": true,
+  "main": "main.js",
+  "scripts": { "start": "electron .", "exe": "electron-builder --win portable --publish never" },
+  "devDependencies": { "electron": "45.8.2", "electron-builder": "26.18.0" },
+  "build": {
+    "appId": "br.volei3d.jogo",
+    "electronLanguages": ["pt-BR", "en-US"],
+    "directories": { "output": "saida", "buildResources": "." },
+    "files": ["main.js", "ponte.js", "rede.js", "roteador.js", "bluetooth.js", "bluetooth.ps1"],
+    "asarUnpack": ["bluetooth.ps1"],
+    "extraResources": [{ "from": "../jogo", "to": "jogo", "filter": ["**/*", "!tools", "!jogador.html", "!**/LEIA*"] }],
+    "win": { "target": [{ "target": "portable", "arch": ["x64"] }], "icon": "icone.png" },
+    "portable": { "artifactName": "Volei-3D.exe" }
+  }
+}

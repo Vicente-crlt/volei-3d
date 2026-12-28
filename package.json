@@ -1,0 +1,13 @@
+{
+  "name": "volei-3d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Jogo de vôlei 3D de código aberto para PC, Android e PS2",
+  "scripts": {
+    "jogar": "python -I jogo/tools/serve.py 8770",
+    "assinar": "node apoio/assina.mjs",
+    "conferir": "node apoio/assina.mjs confere"
+  }
+}

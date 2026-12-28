@@ -1,0 +1,21 @@
+// Personagens fixos. look usa a mesma forma do Avatar; o que falta (cor da camisa, pele do pai) vem da situação. rel = relação inicial, 0 a 100
+export const PESSOAS = {
+  pai: { nome: "Pai", rel: 70, look: { color: "#5d6b78", accent: "#46525d", shorts: "#2b3038", role: "opposite", hair: "#3a3632", hairStyle: "buzz", build: { h: 0.96, w: 1.06 } } },
+  amigo: { nome: "Dudu", completo: "Dudu Paiva", rel: 50, look: { skin: "#7d4f34", hair: "#15100d", hairStyle: "curly", role: "libero", build: { h: 0.88, w: 1.03 } } },
+  rival: { nome: "Vítor", completo: "Vítor Lacerda", rel: 35, look: { skin: "#e3b08c", hair: "#8a6238", hairStyle: "side", role: "outside", build: { h: 0.955, w: 0.98 } } },
+  mesario: { nome: "Seu Osvaldo", rel: 50, look: { color: "#e8e4d8", accent: "#c9c3b2", shorts: "#4a3f35", skin: "#c98f66", hair: "#b9b7b2", hairStyle: "bald", role: "libero", build: { h: 0.93, w: 1.08 } } },
+  professor: { nome: "Professor Anselmo", rel: 50, look: { color: "#b3202a", accent: "#ffffff", shorts: "#1b1f2a", skin: "#5b3825", hair: "#9a9792", hairStyle: "fade", role: "setter", build: { h: 0.98, w: 1.04 } } },
+  olheiro: { nome: "Caio Brandt", rel: 40, look: { color: "#1d2733", accent: "#1d2733", shorts: "#1d2733", skin: "#d8a27c", hair: "#1c1411", hairStyle: "side", role: "outside", build: { h: 0.985, w: 0.98 } } },
+  capitao: { nome: "Caíque", completo: "Caíque Rocha", rel: 45, look: { skin: "#a86f4a", hair: "#1c1411", hairStyle: "bun", role: "middle", build: { h: 1.0, w: 1.02 } } },
+  ravi: { nome: "Ravi", rel: 50, look: { skin: "#c98f66", hair: "#2a1c14", hairStyle: "curly", role: "middle", build: { h: 1.0, w: 0.94 } } },
+  nivaldo: { nome: "Professor Nivaldo", rel: 50, look: { color: "#7f9bb3", accent: "#5f7a92", shorts: "#3a3632", skin: "#e0ab84", hair: "#6d6a66", hairStyle: "side", role: "setter", build: { h: 0.95, w: 1.04 } } },
+  mestre: { nome: "Antigo técnico", rel: 60, look: { color: "#6b7280", accent: "#4b5563", shorts: "#1b1f2a", skin: "#a86f4a", hair: "#6d6a66", hairStyle: "fade", role: "setter", build: { h: 0.97, w: 1.05 } } },
+  colega: { nome: "Bento", completo: "Bento Quirino", rel: 45, look: { color: "#3f6b57", accent: "#e8e4d8", skin: "#7d4f34", hair: "#15100d", hairStyle: "buzz", role: "middle", build: { h: 1.02, w: 1.06 } } },
+  zelador: { nome: "Seu Amadeu", rel: 50, look: { color: "#8b8f7a", accent: "#6f7360", shorts: "#3a3632", skin: "#c98f66", hair: "#c9c7c2", hairStyle: "buzz", role: "libero", build: { h: 0.9, w: 1.08 } } },
+  veterano: { nome: "Túlio", completo: "Túlio Barros", rel: 40, look: { skin: "#7d4f34", hair: "#4a4744", hairStyle: "fade", role: "outside", build: { h: 1.03, w: 1.06 } } },
+  selecionador: { nome: "Aurélio Sant'Ana", rel: 45, look: { color: "#1f7a4d", accent: "#ffcb2e", shorts: "#123b73", skin: "#5b3825", hair: "#c9c7c2", hairStyle: "buzz", role: "setter", build: { h: 1.0, w: 1.04 } } },
+  reporter: { nome: "Nando Prado", rel: 50, look: { color: "#c9a227", accent: "#ffffff", shorts: "#2b3038", skin: "#d8a27c", hair: "#2b1c12", hairStyle: "curly", role: "libero", build: { h: 0.92, w: 0.98 } } },
+  fisio: { nome: "Doutor Elton", rel: 50, look: { color: "#eef2f5", accent: "#9fb3c4", shorts: "#46525d", skin: "#c98f66", hair: "#1c1411", hairStyle: "bald", role: "setter", build: { h: 0.96, w: 1.02 } } },
+  novato: { nome: "Juca", completo: "Juca Nery", rel: 45, look: { skin: "#b57e58", hair: "#15100d", hairStyle: "curly", role: "outside", build: { h: 1.02, w: 0.96 } } },
+  tecnico: { nome: "Técnico", rel: 50, look: { shorts: "#1b1f2a", skin: "#a86f4a", hair: "#6d6a66", hairStyle: "fade", role: "setter", build: { h: 0.97, w: 1.05 } } },
+};

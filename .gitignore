@@ -1,0 +1,12 @@
+node_modules/
+exe/saida/
+apk/.gradle/
+apk/build/
+apk/app/build/
+apk/local.properties
+*.keystore
+*.jks
+ps2/disc/
+ps2/*.iso
+ps2/motor/athena_video.elf
+ps2/tools/_carreira_pc.js

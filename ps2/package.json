@@ -1,0 +1,1 @@
+{ "name": "volei-3d-ps2", "private": true, "version": "1.0.0", "license": "Apache-2.0", "devDependencies": { "esbuild": "0.28.2" } }

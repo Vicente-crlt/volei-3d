@@ -1,0 +1,21 @@
+plugins { id "com.android.application" }
+def chave = System.getenv("CHAVE_ARQUIVO")
+android {
+    namespace "br.volei3d"
+    compileSdk 35
+    defaultConfig {
+        applicationId "br.volei3d"
+        minSdk 24
+        targetSdk 35
+        versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger())
+        versionName "1.0.0"
+    }
+    signingConfigs {
+        if (chave) propria { storeFile file(chave); storePassword System.getenv("CHAVE_SENHA"); keyAlias System.getenv("CHAVE_NOME"); keyPassword System.getenv("CHAVE_SENHA") }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig chave ? signingConfigs.propria : signingConfigs.debug } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets.main.assets.srcDirs = [layout.buildDirectory.dir("www").get().asFile]
+}
+tasks.register("copiaJogo", Sync) { from("../../jogo") { exclude "tools/**", "jogador.html", "**/LEIA*" }; into layout.buildDirectory.dir("www/jogo") }
+tasks.named("preBuild") { dependsOn "copiaJogo" }

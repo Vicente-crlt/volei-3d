@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jogador e animações</title>
+<style>
+html,body{margin:0;height:100%;background:#20262e;color:#eef;font:14px system-ui,sans-serif;overflow:hidden}
+#bar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,button,input{font:inherit;background:#323b47;color:#fff;border:0;border-radius:6px;padding:8px 10px}#t{flex:1;min-width:120px;padding:0}
+</style></head><body>
+<div id="bar"><select id="a"></select><button id="p">Pausar</button><button id="k">Regata</button><button id="h">Destro</button><button id="c">Rosto</button><select id="v"><option value="1">1x</option><option value="0.5">0.5x</option><option value="0.25">0.25x</option></select><input id="t" type="range" min="0" max="1" step="0.001"></div>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "./vendor/OrbitControls.js";
+import { loadPlayer, Avatar } from "./src/player.js";
+const $ = (i) => document.getElementById(i), q = new URLSearchParams(location.search);
+const L = await loadPlayer(q.get("q") || "player");
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+r.toneMapping = THREE.ACESFilmicToneMapping; document.body.prepend(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color("#8fa3b5");
+const cam = new THREE.PerspectiveCamera(32, 1, 0.05, 60), oc = new OrbitControls(cam, r.domElement);
+s.add(new THREE.HemisphereLight("#eaf3ff", "#a08060", 1.0));
+const sun = new THREE.DirectionalLight("#fff1dd", 3); sun.position.set(-2.5, 4.5, -3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.01;
+Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 }); s.add(sun, sun.target);
+// luz de ambiente: reflexos suaves na pele, nos olhos e no tênis
+{ const e = new THREE.Scene(), box = (c, x, y, z, w, h, d) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(c[0], c[1], c[2]) })); m.position.set(x, y, z); e.add(m); };
+  e.background = new THREE.Color("#5d6a78"); box([7, 6.6, 6], -3, 5, -4, 3, 0.2, 3); box([4, 4.4, 5], 4, 3, 3, 0.2, 3, 3); box([0.5, 0.33, 0.2], 0, -3, 0, 14, 0.2, 14);
+  s.environment = new THREE.PMREMGenerator(r).fromScene(e, 0.04).texture; s.environmentIntensity = 0.45; }
+const rim = new THREE.DirectionalLight("#cfe0ff", 1.4); rim.position.set(3, 3, 4); s.add(rim);
+const fl = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: "#c98d52", roughness: 0.7 })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; s.add(fl);
+const av = new Avatar(L, { color: "#f2c200", accent: "#0b5d3b", text: "#0b5d3b", number: 7, name: "Rafa", skin: q.get("skin") || "#b57e58", hair: q.get("cor") || "#1c1411", hairStyle: q.get("h") || "fade", shorts: "#12409a", tank: q.has("regata"), praia: q.has("praia"), semCamisa: q.get("praia") === "sem", role: q.get("role") || "outside" }); s.add(av.root);
+// bola: chega, encosta no ponto de contato e sai (só para conferir o encaixe das mãos)
+const ballM = new THREE.Mesh(new THREE.SphereGeometry(0.105, 32, 20), new THREE.MeshStandardMaterial({ color: "#f4d23c", roughness: 0.6 })); ballM.castShadow = true; s.add(ballM);
+function showBall() {
+  const c = av.clip, b = c.ball, t = av.time, k = av.root.scale.y; ballM.visible = false; if (!b || !b.cp || b.hit == null) return;
+  const a = b.catch ?? b.hit, hard = /spike|serve/.test(c.name), i = Math.round(t * L.fps); let p, d = 0, e = 0;
+  if (b.path && t <= b.hit && b.path[i]) p = b.path[i]; else { p = b.cp; if (t < a) d = a - t; else if (t > b.hit) e = t - b.hit; }
+  const ci = Math.round(t * L.fps) - Math.round(a * L.fps); if (b.carry && ci >= 0 && ci < b.carry.length) p = b.carry[ci]; else if (b.carry && d > 0) p = b.carry[0];
+  if (d > 0.45 || e > 0.45) return; ballM.visible = true;
+  const back = /back/.test(c.name) ? -1 : 1, y = p[1] + (hard ? 0.3 * d + 17 * e : 5 * d + 1.6 * back * e), z = p[2] + (hard ? 2.2 * d + 4.9 * d * d - 4 * e : (/dig|bump/.test(c.name) ? 2.5 * d + 5 * e : 3 * d + 6 * e) - 4.9 * e * e);
+  ballM.position.set(av.root.position.x + p[0] * av.root.scale.x, z * k, av.root.position.z - y * av.root.scale.z);
+}
+for (const c of Object.values(L.clips)) $("a").add(new Option(c.label, c.name));
+let play = true;
+const go = (n) => { av.play(n); av.root.position.set(0, 0, 0); $("a").value = n; }; go(q.get("a") || "idle");
+$("a").onchange = () => go($("a").value); $("p").onclick = () => { play = !play; $("p").textContent = play ? "Pausar" : "Tocar"; };
+const place = () => { const o = av.rootAt(av.time); av.root.position.set(o[0], 0, -o[1]); };
+$("t").oninput = () => { play = false; $("p").textContent = "Tocar"; av.time = $("t").value * av.clip.duration; av.fade = 1; av.apply(); place(); };
+const views = { frente: [0, 1.05, -4.3], lado: [4.3, 1.05, 0], costas: [0, 1.1, 4.3], tq: [-2.6, 1.5, -3.4], rosto: [-0.22, 1.76, -0.95], maos: [0, 1.5, -1.9], f0: [0, 1.76, -0.95], f1: [-0.95, 1.74, -0.12], peito: [-1.0, 1.4, -1.3], cima: [-0.5, 2.3, -1.6] };
+function view(v, at = [0, 0.95, 0]) { cam.position.set(...views[v]); oc.target.set(...at); oc.update(); } view(q.get("v") || "tq");
+let tank = q.has("regata"), close = false;
+const wear = () => { if (q.get("praia") === "sem") return; L.mats.forEach((m, i) => { const v = av.mesh.material[i]; if (m === "jersey" || m === "skin_j") v.visible = !tank; if (m === "tank" || m === "skin_t") v.visible = tank; }); $("k").textContent = tank ? "Camisa" : "Regata"; }; wear();
+$("k").onclick = () => { tank = !tank; wear(); };
+$("h").onclick = () => { av.lefty = !av.lefty; $("h").textContent = av.lefty ? "Canhoto" : "Destro"; go(av.clip.name); };
+$("c").onclick = () => { close = !close; if (close) { go("stand"); view("rosto", [0, 1.72, 0]); } else view("tq"); $("c").textContent = close ? "Corpo" : "Rosto"; };
+const size = () => { r.setSize(innerWidth, innerHeight); r.setPixelRatio(Math.min(devicePixelRatio, 2)); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; addEventListener("resize", size); size();
+// painel com várias vistas/instantes numa imagem só (para conferência)
+window.dbg = { L, av, THREE, Avatar, scene: s, sun, cam, view, go, r, tex: L, sheet(items, cols = 4) {
+  play = false; const W = innerWidth, H = innerHeight, rows = Math.ceil(items.length / cols), w = W / cols, h = H / rows; r.setScissorTest(true); window.hold = true;
+  items.forEach(([a, t, v, at], i) => { if (av.clip.name !== a) av.play(a); av.time = t; av.fade = 1; av.apply(); place(); showBall(); const p = av.root.position; cam.aspect = w / h; cam.updateProjectionMatrix();
+    const T = at || [0, 0.95, 0]; view(v, T); cam.position.add(p); oc.target.add(p); cam.lookAt(oc.target); sun.position.set(p.x - 2.5, 4.5, p.z - 3); sun.target.position.copy(p);
+    const x = (i % cols) * w, y = H - (Math.floor(i / cols) + 1) * h; r.setViewport(x, y, w, h); r.setScissor(x, y, w, h); r.render(s, cam); });
+  r.setScissorTest(false); r.setViewport(0, 0, W, H); return "ok"; } };
+let last = performance.now();
+r.setAnimationLoop((n) => { const dt = Math.min(0.05, (n - last) / 1000); last = n; if (window.hold) return;
+  if (play) { av.update(dt * $("v").value); if (!av.clip.loop && av.time >= av.clip.duration) go(av.clip.name); place(); $("t").value = av.time / av.clip.duration; }
+  showBall(); oc.update(); r.render(s, cam); });
+</script></body></html>

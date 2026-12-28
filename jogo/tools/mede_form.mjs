@@ -1,0 +1,5 @@
+// Pontos ganhos por uma formação contra outra, times iguais trocando de lado: node tools/mede_form.mjs <segundos> A,B A,B ...
+import { spawn } from "child_process"; import { fileURLToPath } from "url"; import { joga } from "./_lib.mjs"; import { Rng } from "../src/career/rng.js"; import { geraTime } from "../src/career/teams.js";
+const a = process.argv.slice(2), eu = fileURLToPath(import.meta.url);
+if (a[0] === "um") { const [, seg, p] = a, [x, y] = p.split(","), R = new Rng(p), fim = Date.now() + seg * 1000; let g = 0, t = 0; for (let n = 0; Date.now() < fim; n++) { const inv = n % 2, T = [0, 1].map((i) => geraTime(R, 55, { id: "t" + i, name: "T" + i })), M = joga({ teams: T, formations: inv ? [y, x] : [x, y], mode: null, points: 15, sets: 1 }, R), s = M.teams.map((q) => q.score); g += s[inv ? 1 : 0]; t += s[0] + s[1]; } console.log(p, (100 * g / t).toFixed(1) + "% de", t, "pontos"); }
+else { const seg = a.shift(); const L = [...a], um = async () => { while (L.length) { const p = L.shift(); await new Promise((ok) => spawn(process.execPath, [eu, "um", seg, p], { stdio: "inherit" }).on("close", ok)); } }; await Promise.all([um(), um(), um()]); }

@@ -1,0 +1,23 @@
+// Clubes com categoria de base. nivel = geral médio da turma que chega junto com o atleta; longe = precisa morar no alojamento.
+// Colunas: id, nome, cidade, mascote, nível, estado (0 Serra, 1 Litoral), estrutura, técnico, jeito, rival, longe, frase, uniforme
+const X = [
+  ["serraec", "Esporte Clube Serra Azul", "Serra Azul", "Bem-te-vi", 49, 0, 2, "Durval Pires", "calmo", "minavelha", 0, "Pequeno, com goteira. Mas ali se joga todo sábado.", ["#8fc3ea", "#12325c", "#12325c", "#12325c", "faixa", "escudo"]],
+  ["unigarcas", "Universidade Rio das Garças", "Rio das Garças", "Socó", 53, 0, 4, "Marcelo Andrada", "estudioso", "valeverde", 1, "Treino à noite, aula de manhã, sono quando dá.", ["#5a1f2e", "#e9d9b0", "#ffffff", "#34101a", "lisa", "circulo"]],
+  ["trem", "Associação Trem da Serra", "Entroncamento", "Touro", 57, 0, 3, "Geraldo Muniz", "exigente", "monteclaro", 1, "Fundado por maquinistas. Atraso é pecado.", ["#3a3f47", "#e2562f", "#ffffff", "#1f2328", "listras", "hexagono"]],
+  ["minavelha", "Sociedade Mina Velha", "Mina Velha", "Morcego", 55, 0, 3, "Aldo Reis", "calmo", "serraec", 1, "O ginásio fica debaixo da terra. Metade dele.", ["#17181c", "#e0b84a", "#e0b84a", "#17181c", "metade", "triangulo"]],
+  ["valeverde", "Vale Verde Vôlei", "Vale Verde", "Tatu", 52, 0, 3, "Beto Quaresma", "brincalhao", "unigarcas", 1, "A torcida leva panela. Nem sempre vazia.", ["#1f8a4c", "#ffd23f", "#ffffff", "#14572f", "diagonal", "escudo"]],
+  ["pedrabranca", "Pedra Branca Clube", "Pedra Branca", "Bode", 59, 0, 4, "Otoniel Faria", "exigente", "monteclaro", 1, "Enfim com teto. Ninguém confia nele.", ["#e9ecef", "#b3202a", "#b3202a", "#b3202a", "faixa", "losango"]],
+  ["altobonito", "Instituto Alto Bonito", "Alto Bonito", "Galo", 47, 0, 2, "Zito Dantas", "brincalhao", "serraec", 1, "Quem chega fica. Quem fica joga.", ["#8c2f39", "#f1e3c6", "#ffffff", "#4c171e", "lisa", "flamula"]],
+  ["monteclaro", "Monte Claro Voleibol", "Monte Claro do Sul", "Lobo-guará", 62, 0, 5, "Ítalo Sarmento", "exigente", "pedrabranca", 1, "Quatro atletas do adulto saíram daqui.", ["#d1491f", "#26190f", "#ffffff", "#26190f", "degrade", "losango"]],
+  ["cais", "Clube Atlético do Cais", "Porto do Cais", "Guindaste", 63, 1, 5, "Norberto Sales", "exigente", "farol", 1, "Camisa pesada, alojamento cheio, vaga curta.", ["#12325c", "#f2c200", "#ffffff", "#0b1f3a", "listras", "escudo"]],
+  ["farol", "Regatas Ponta do Farol", "Ponta do Farol", "Albatroz", 61, 1, 5, "Clóvis Antunes", "estudioso", "cais", 1, "Estuda o adversário até ele ficar com vergonha.", ["#c8322b", "#ffffff", "#ffffff", "#7c1b16", "metade", "circulo"]],
+  ["salinas", "Salinas Esporte Clube", "Salinas do Norte", "Polvo", 50, 1, 2, "Nando Brito", "brincalhao", "barra", 1, "Braço de sobra na defesa.", ["#4b2a7b", "#c9f0ff", "#ffffff", "#2d1850", "listras", "escudo"]],
+  ["estaleiro", "Estaleiro Vôlei Clube", "Estaleiro", "Arraia", 56, 1, 3, "Raul Siqueira", "calmo", "maritima", 1, "Constrói jogador devagar, como navio.", ["#264a7f", "#ffb400", "#ffffff", "#142a4b", "diagonal", "hexagono"]],
+  ["barra", "Areia Clube Barra Mansinha", "Barra Mansinha", "Caranguejo", 48, 1, 2, "Léo Vilela", "brincalhao", "salinas", 1, "Treino na praia às sextas. Presença total.", ["#ff7a59", "#103c4a", "#103c4a", "#103c4a", "degrade", "circulo"]],
+  ["maritima", "Marítima de Porto Alvo", "Porto Alvo", "Tubarão", 58, 1, 4, "Comandante Freitas", "exigente", "estaleiro", 1, "Cama arrumada vale mais que cortada.", ["#f4f5f7", "#12325c", "#12325c", "#12325c", "faixa", "hexagono"]],
+  ["arrecife", "Arrecife Vôlei", "Arrecife Azul", "Moreia", 54, 1, 3, "Paulo Teles", "calmo", "aurorac", 1, "Joga feio e ganha. Às vezes só joga feio.", ["#13a39a", "#0b2036", "#0b2036", "#0b2036", "lisa", "escudo"]],
+  ["aurorac", "Santa Aurora Vôlei Clube", "Santa Aurora", "Coruja", 51, 1, 3, "Otávio Meireles", "estudioso", "arrecife", 1, "Tem mais tela do que bola no ginásio.", ["#6b2d73", "#f3c64b", "#ffffff", "#3c1742", "diagonal", "circulo"]],
+];
+export const CLUBES = X.map(([id, name, cidade, mascote, nivel, estado, estrutura, tecnico, jeito, rival, longe, frase, [color, accent, text, shorts, estampa, escudo]]) => ({ id, name, cidade, mascote, nivel: Math.round(58 + (nivel - 47) * 0.5), estado, estrutura, tecnico: { nome: tecnico, jeito }, rival, longe: !!longe, frase, kit: { color, accent, text, shorts, estampa, escudo, tank: false } }));
+export const CLUBE = Object.fromEntries(CLUBES.map((x) => [x.id, x]));
+export const DESTINO = { futuro_cais: "cais", futuro_serra: "serraec", futuro_bolsa: "unigarcas" };   // escolha da despedida da escola

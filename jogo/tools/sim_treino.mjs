@@ -1,0 +1,19 @@
+// Treinos em quadra jogados por um dedo automático: node tools/sim_treino.mjs [sessões] [erro do dedo em s] [posição]
+import { fileURLToPath } from "url"; import { clips } from "./_lib.mjs"; import { Treino, BOLAS, letra } from "../src/treino.js"; import { Rng } from "../src/career/rng.js"; import { geraTime } from "../src/career/teams.js";
+export function treina(drill, role, { seed = 1, erro = 0.05, nivel = 45, help = true } = {}) {
+  const R = new Rng(`t${drill}${role}${seed}`), D = R.fork("dedo"), ev = []; const m = new Treino(clips, { drill, role, teams: [geraTime(R, nivel, { name: "A" }), geraTime(R, nivel, { name: "B" })], random: () => R.next(), net: 2.24, beginner: help, onEvent: (k, d) => ev.push(k) }); let e = 0, i = 0, rep = -1;
+  for (; i < 60 * 150 && m.state !== "over"; i++) {
+    const I = (m.input = m.input || { mx: 0, mz: 0, press: {}, wheel: 0, aimYaw: 0, aimPitch: -0.1, lHeld: 0 }), p = m.human, T = p.T, N = T.next, A = T.attack, S = m.ball.shot; I.press = {}; I.mx = I.mz = 0; I.run = true; if (rep !== m.notas.length) { rep = m.notas.length; e = D.gauss(0, erro); if (drill === "ataque") { I.aimYaw = D.range(-0.5, 0.5); I.aimPitch = D.range(-0.25, 0); } if (drill === "saque") m.dedo = D.gauss(0, erro * 1.2); }
+    if (drill === "saque" && m.alvo) { const x = m.alvo.x - p.x, z = p.z - m.alvo.z - 1; I.aimYaw = -Math.atan2(x, z) + m.dedo; I.aimPitch = ((-m.alvo.z - 1.6) / 7.1) * 0.5 - 0.42; if (m.state === "serve" && m.wait > 0.5) I.press.jump = true; if (m.state === "toss" && p.swing == null && p.act?.serve && p.act.t > p.act.c.ball.hit - 0.08 + e) I.press.jump = true; }
+    else if (drill === "fisico") { if (m.batidas && m.t > m.batidas[m.bat] + e) { I.press.jump = true; e = D.gauss(0, erro); } }
+    else { let to = null; if (N?.p === p && !N.started) { to = N.stand; if (N.n === 1) { I.aimYaw = { back: -0.6, high: 0.2, shoot: 0.2, quick: 0, pipe: 3 }[m.pedido] ?? 0; I.aimPitch = m.pedido === "quick" ? -0.45 : -0.1; I.lHeld = m.pedido === "shoot" ? 0.6 : 0; } if (m.t > N.start + e) I.press[N.n === 1 ? "set" : "receive"] = true; }
+      else if (A?.p === p && S?.kind === "set") { if (!p.act && !p.buf && !A.started) I.press.jump = true; if (p.act?.human && p.act.swing == null && p.act.t > p.act.c.ball.hit - 0.1 + e) I.press.jump = true; } else if (m.attackT?.team === 1 && drill === "bloqueio" && Math.abs(m.t - m.attackT.tb + 0.67 - e) < 0.01) I.press.jump = true; else if (p.tgt) to = p.tgt;
+      if (to && !p.act?.block) { const x = to.x - p.x, z = to.z - p.z, d = Math.hypot(x, z); if (d > 0.1) { I.mx = x / Math.max(d, 0.5); I.mz = z / Math.max(d, 0.5); } } }
+    m.step(1 / 60); for (const q of m.players) if (!Number.isFinite(q.x + q.z + q.y)) throw new Error("NaN " + q.name); if (!Number.isFinite(m.ball.x + m.ball.y)) throw new Error("NaN bola");
+  }
+  if (m.state !== "over") throw new Error(`${drill} ${role} não terminou: ${m.state} ${m.notas.length}`); return { pct: m.pct, s: i / 60, notas: m.notas };
+}
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const n = +process.argv[2] || 6, so = process.argv[3] && +process.argv[3], R = { saque: ["outside", "setter"], recepcao: ["outside", "libero"], levantamento: ["setter", "outside"], ataque: ["outside", "middle", "opposite", "setter"], bloqueio: ["middle", "outside"], defesa: ["libero", "outside"], fisico: ["outside"] };
+  for (const d of Object.keys(BOLAS)) for (const role of R[d]) { const L = (so != null && process.argv[3] ? [so] : [0.02, 0.07, 0.16]).map((erro) => { let p = 0, s = 0; const c = {}; for (let i = 0; i < n; i++) { const x = treina(d, role, { seed: i, erro, help: i % 2 === 0 }); p += x.pct; s += x.s; for (const v of x.notas) c[v.toFixed(1)] = (c[v.toFixed(1)] || 0) + 1; } return `erro ${erro}: ${(p / n).toFixed(2)} ${letra(p / n)} ${(s / n).toFixed(0)}s ${n < 9 ? JSON.stringify(c).replace(/"/g, "") : ""}`; }); console.log(d.padEnd(13), role.padEnd(9), L.join(" | ")); }
+}

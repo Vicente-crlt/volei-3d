@@ -1,0 +1,6 @@
+// Quanto o pé é usado e se funciona:  node tools/sim_pe.mjs [semente] [segundos] [modo]
+import { joga } from "./_lib.mjs"; import { Rng } from "../src/career/rng.js";
+const [, , seed = "1", secs = "900", mode = ""] = process.argv, roles = ["setter", "outside", "middle", "opposite", "outside", "middle", "libero"], h = [1.01, 1.03, 1.08, 1.05, 1.03, 1.08, 0.97], R = new Rng("pe" + seed);
+const mk = () => ({ players: roles.map((r, i) => ({ name: r + i, number: i + 1, h: h[i], w: 1, lefty: i === 3 })) }), u = {}, ok = {}; let ult = null, pontos = 0, toques = 0;
+joga({ sets: 5, mode: mode || null, role: "outside", level: 0.6, teams: [mk(), mk()], onEvent: (k, d) => { if (k === "hit") { toques++; if (ult && d.p !== ult.p) { if (d.p.T === ult.p.T || ult.over) ok[ult.n] = (ok[ult.n] || 0) + 1; ult = null; } const n = d.p?.act?.name; if (/^(bump|dig|dive|set_)/.test(n) || n === "set") { u[n] = (u[n] || 0) + 1; ult = { n, p: d.p }; } } if (k === "point") { pontos++; ult = null; } } }, R, { max: +secs });
+console.log(`[${mode || "ia"} ${seed}] toques ${toques}:`, Object.entries(u).sort((a, b) => b[1] - a[1]).map(([n, v]) => `${n} ${v} (${Math.round(100 * (ok[n] || 0) / v)}% o time tocou depois)`).join(", "));

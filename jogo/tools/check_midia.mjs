@@ -1,0 +1,16 @@
+// Imprensa, redes sociais e empresários ao longo de carreiras simuladas: node tools/check_midia.mjs [semente]
+import assert from "assert/strict"; import { comeca } from "./sim_career.mjs"; import { ate } from "./check_legado.mjs"; import * as MI from "../src/career/midia.js"; import * as P from "../src/career/pro.js"; import { valida } from "../src/career/state.js"; import { TOM } from "../src/career/midia.js"; import { PERGUNTAS } from "../src/career/data/imprensa.js"; void comeca;
+let n = 0; const ok = (x, m) => { n++; assert(x, m); }, limpo = (t) => ok(typeof t === "string" && t.length > 2 && !/[{}]|undefined|NaN|  /.test(t), "texto: " + t), base = +(process.argv[2] || 5), vistas = new Set();
+for (const idade of [14, 16, 18, 20, 24]) for (let s = base; s < base + 2; s++) {
+  const { c } = ate(s, idade, "misto"), rng = JSON.stringify(c.rng); if (!c.ano) continue;
+  for (const j of [...c.jogos].slice(-25)) for (const x of [j, { ...j, nota: 8.6, jogou: true, tipo: "oficial" }, { ...j, nota: 4.5, jogou: true, tipo: "oficial" }, { ...j, fase: "Final", nota: 7, jogou: true, tipo: "oficial" }]) {
+    const e = MI.entrevista(c, x); MI.depoisDoJogo(c, x); ok(c.midia.seg >= 40, "seguidores"); if (!e) continue; vistas.add(e.id); limpo(e.t); ok(e.ops.length === 3); e.ops.forEach((o) => { limpo(o.t); ok(o.tom in TOM); }); const r = MI.responde(c, e, n % 3); ok(Number.isFinite(r.seg)); const J = MI.jornal(c); ok(J.L.length >= 2 && J.L.length <= 7, "notas"); J.L.forEach((q) => { limpo(q.t); limpo(q.s); });
+  }
+  MI.midiaDe(c).semana = -1; for (const o of MI.opcoesDePost(c)) { limpo(o.t); c.midia.semana = -1; MI.posta(c, o.id); assert.throws(() => MI.posta(c, o.id)); } const F = MI.feed(c); ok(F.length > 2); F.forEach((p) => { limpo(p.t); ok(Number.isInteger(p.curt) && p.curt >= 0 && p.dias >= 0); }); assert.deepEqual(MI.feed(c), F); assert.deepEqual(MI.jornal(c), MI.jornal(c));
+  ok(JSON.stringify(c.rng) === rng, "o sorteio da carreira mudou"); assert.deepEqual(valida(c), []); ok(JSON.stringify(c.midia).length < 9000);
+  if (c.fase === "profissional") { delete c.agenteT; c.rep.nacional = 50; const s0 = P.liquido(c, 1000); for (const id of Object.keys(P.AGENTES)) { delete c.agenteT; if (P.agente(c) === id) continue; P.trocaAgente(c, id); ok(P.agente(c) === id && P.liquido(c, 1000) === Math.round(1000 * (1 - P.AGENTES[id].taxa))); assert.throws(() => P.trocaAgente(c, id)); assert.deepEqual(valida(c), []); } void s0;
+    c.contrato.bonus = 2; const d = c.dinheiro, b = P.fechaBonus(c, 2); ok(b > 0 && c.dinheiro === d + b, "bônus"); }
+}
+// primeiro dia da carreira: só existe o jogo da peneira. Save antigo guardava esse jogo sem data
+for (let s = base; s < base + 4; s++) for (const velho of [false, true]) { const { c } = comeca(s); if (!c.jogos.length) c.jogos.push({ tipo: "peneira", adv: "Azul", a: 9, b: 12, venceu: false, nota: 6.1, pts: 2, jogou: true, dia: c.data }); if (velho) for (const j of c.jogos) delete j.dia; const J = MI.jornal(c); ok(J.L.length > 0, "jornal vazio"); J.L.forEach((q) => { limpo(q.t); limpo(q.s); }); MI.feed(c).forEach((p) => { limpo(p.t); ok(p.dias >= 0, "dias"); }); MI.opcoesDePost(c).forEach((o) => limpo(o.t)); }
+ok(vistas.size > 10, "poucas perguntas: " + vistas.size); console.log(`tudo certo, ${n} conferências, ${vistas.size} de ${PERGUNTAS.length} perguntas vistas`);

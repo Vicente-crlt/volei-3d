@@ -1,0 +1,1 @@
+import { run } from "./volei.js"; try { run({ mode: "watch", role: "outside", hand: "R", help: true, form: "5x1", form2: "6x2", level: 0.55, len: [15, 1], stop: 5 }); } catch (e) { console.log("@@ ERRO " + e + e.stack); }
