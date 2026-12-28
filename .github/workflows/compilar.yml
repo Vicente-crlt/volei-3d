@@ -88,5 +88,9 @@ jobs:
       - run: rm -f prontos/*.iso
       - uses: actions/checkout@v7
         with: { path: fonte, sparse-checkout: docs }
-      - run: gh release create "$GITHUB_REF_NAME" prontos/* --repo "$GITHUB_REPOSITORY" --title "Vôlei 3D $GITHUB_REF_NAME" --notes-file fonte/docs/NOVIDADES.md
-        env: { GH_TOKEN: "${{ github.token }}" }
+      # serve para a etiqueta enviada pelo git e para a versão criada na página do GitHub
+      - run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --title "Vôlei 3D $GITHUB_REF_NAME" --notes-file fonte/docs/NOVIDADES.md
+          gh release edit "$GITHUB_REF_NAME" --title "Vôlei 3D $GITHUB_REF_NAME" --notes-file fonte/docs/NOVIDADES.md
+          gh release upload "$GITHUB_REF_NAME" prontos/* --clobber
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
