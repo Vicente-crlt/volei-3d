@@ -84,5 +84,9 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with: { path: prontos, merge-multiple: true }
-      - run: gh release create "$GITHUB_REF_NAME" prontos/* --repo "$GITHUB_REPOSITORY" --title "Vôlei 3D $GITHUB_REF_NAME" --generate-notes
+      # a versão de PS2 ainda está em testes: compila, mas não é publicada
+      - run: rm -f prontos/*.iso
+      - uses: actions/checkout@v7
+        with: { path: fonte, sparse-checkout: docs }
+      - run: gh release create "$GITHUB_REF_NAME" prontos/* --repo "$GITHUB_REPOSITORY" --title "Vôlei 3D $GITHUB_REF_NAME" --notes-file fonte/docs/NOVIDADES.md
         env: { GH_TOKEN: "${{ github.token }}" }

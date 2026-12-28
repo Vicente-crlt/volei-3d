@@ -2,7 +2,7 @@
 
 <h1 align="center">Vôlei 3D</h1>
 
-Jogo de vôlei em 3D, gratuito e de código aberto, para Windows, Android e PlayStation 2. Tem quadra, praia, copa, liga e duas carreiras: a de atleta, da peneira da escola até a seleção, e a de técnico.
+Jogo de vôlei em 3D, gratuito e de código aberto, para Windows, Android e Android TV. A versão de PlayStation 2 ainda está em testes. Tem quadra, praia, copa, liga e duas carreiras: a de atleta, da peneira da escola até a seleção, e a de técnico.
 
 ## Apoie o projeto
 
@@ -32,7 +32,7 @@ Pix copia e cola:
 | --- | --- | --- |
 | ![Partida na quadra no celular](docs/imagens/cel_quadra.jpg) | ![Praia no celular](docs/imagens/cel_areia.jpg) | ![Futmesa no celular](docs/imagens/cel_mesa.jpg) |
 
-### PlayStation 2
+### PlayStation 2 (em testes)
 
 | Quadra | Praia | Futmesa |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ Os arquivos prontos ficam em **Releases**, na página do projeto:
 - **Windows:** `Volei-3D.exe`. Abra e jogue, sem instalar. O Windows pode avisar que não conhece o programa, porque ele não tem certificado pago.
 - **Android:** `Volei-3D.apk`, do Android 7 em diante. É preciso permitir a instalação de fora da loja.
 - **Android TV:** `Volei-3D-TV.apk`, para TVs e aparelhos com Android 7 em diante. Copie por pendrive ou por um aplicativo de envio de arquivos e permita a instalação de fora da loja. Joga com o controle remoto ou com controles sem fio.
-- **PS2:** `volei_ps2.iso`. Veja abaixo como abrir no console.
+- **PS2:** ainda em testes, sem arquivo para baixar por enquanto.
 
 ## O que tem no jogo
 
@@ -113,6 +113,8 @@ No seu computador:
 Sem uma chave sua, o APK sai com uma chave de teste, que muda a cada compilação: o Android só aceita a versão nova depois de remover a antiga. Para evitar isso, guarde nos segredos do repositório `CHAVE_BASE64` (o arquivo da chave em base64), `CHAVE_SENHA` e `CHAVE_NOME`.
 
 ### Abrir no PS2
+
+Esta versão ainda está em testes e pode ter falhas. Por enquanto, só dá para usar compilando a ISO.
 
 O console precisa estar preparado para jogos feitos por fãs. Com o Open PS2 Loader, copie a ISO para a pasta `CD` do pendrive e as pastas de `ps2/opl` para a raiz. No emulador PCSX2, abra a ISO. O jogo não traz BIOS: use a do seu próprio console.
 
